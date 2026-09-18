@@ -56,6 +56,7 @@ src/
     ai/schemas.ts
     auth/auth.ts
     game/machine.ts
+    game/outcome.ts
     game/scoring.ts
     game/session.ts
   types/
@@ -124,7 +125,7 @@ Judge 종료 판정에는 최소 유효 턴 수와 누적 열세 조건을 둔�
 5. **PHASE 5 — Mock AI (완료)**: 첫 시비, 문맥형 로컬 응답, 무제한 대화와 세션 복구
 6. **PHASE 6 — Sibling AI (완료)**: server route, provider adapter, schema와 안전 fallback
 7. **PHASE 7 — Judge AI (완료)**: 독립 prompt/schema/provider, 실제 대화 기반 숨은 턴 평가와 fallback
-8. **PHASE 8 — 승패**: 누적 평가와 보수적인 종료 조건
+8. **PHASE 8 — 승패 (완료)**: 최소 5턴, 최근 승리 신호, 단기·누적 점수 우세를 결합한 보수적인 종료 조건
 9. **PHASE 9 — 엄마 이벤트**: 입장 시스템 메시지와 승패별 시퀀스
 10. **PHASE 10 — 결과**: 점수, 등급, 결정타, 이유, 다시 싸우기
 11. **PHASE 11 — 완성도**: 반응형, 접근성, 절제된 애니메이션

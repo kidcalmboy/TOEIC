@@ -10,6 +10,7 @@ import { mockTypingDelay } from "@/lib/ai/mock-sibling";
 import { requestJudgeVerdict } from "@/lib/ai/judge-client";
 import { requestSiblingMessages } from "@/lib/ai/sibling-client";
 import { readAuthSession } from "@/lib/auth/auth";
+import { decideBattleOutcome } from "@/lib/game/outcome";
 import { readGameSession, saveGameSession } from "@/lib/game/session";
 import type { GameSession } from "@/types/game";
 import type { Message } from "@/types/message";
@@ -121,17 +122,18 @@ export function GameScreen() {
       }
 
       const timestamp = Date.now();
+      const evaluation = {
+        ...verdict,
+        turn: latest.turnCount,
+        evaluatedAt: timestamp,
+      };
+      const judgeHistory = [...latest.judgeHistory, evaluation];
+      const outcome = decideBattleOutcome(judgeHistory);
       const updated: GameSession = {
         ...latest,
-        judgeHistory: [
-          ...latest.judgeHistory,
-          {
-            ...verdict,
-            turn: latest.turnCount,
-            evaluatedAt: timestamp,
-          },
-        ],
-        phase: "PLAYER_TURN",
+        judgeHistory,
+        status: outcome,
+        phase: outcome === "PLAYING" ? "PLAYER_TURN" : "MOM_SEQUENCE",
         updatedAt: timestamp,
       };
 
