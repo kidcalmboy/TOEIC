@@ -6,6 +6,11 @@ import { ChatHeader } from "@/components/game/ChatHeader";
 import { ChatInput } from "@/components/game/ChatInput";
 import { ChatWindow } from "@/components/game/ChatWindow";
 import styles from "./game.module.css";
+import {
+  createMockOpening,
+  createMockSiblingReply,
+  mockTypingDelay,
+} from "@/lib/ai/mock-sibling";
 import { readAuthSession } from "@/lib/auth/auth";
 import { readGameSession, saveGameSession } from "@/lib/game/session";
 import type { GameSession } from "@/types/game";
@@ -34,6 +39,56 @@ export function GameScreen() {
 
     return () => window.clearTimeout(timer);
   }, [router]);
+
+  useEffect(() => {
+    if (!gameSession) return;
+    if (
+      gameSession.phase !== "OPENING_TYPING" &&
+      gameSession.phase !== "SIBLING_TYPING"
+    ) {
+      return;
+    }
+
+    const expectedPhase = gameSession.phase;
+    const delay = mockTypingDelay(
+      `${gameSession.id}:${gameSession.messages.length}`,
+      expectedPhase === "OPENING_TYPING" ? "OPENING" : "REPLY",
+    );
+
+    const timer = window.setTimeout(() => {
+      const current = readGameSession();
+      if (
+        !current ||
+        current.id !== gameSession.id ||
+        current.phase !== expectedPhase
+      ) {
+        return;
+      }
+
+      const contents =
+        expectedPhase === "OPENING_TYPING"
+          ? createMockOpening(current.id)
+          : createMockSiblingReply(current.messages);
+      const timestamp = Date.now();
+      const siblingMessages: Message[] = contents.map((content, index) => ({
+        id: `message_${crypto.randomUUID()}`,
+        sender: "SIBLING",
+        content,
+        timestamp: timestamp + index,
+      }));
+      const updated: GameSession = {
+        ...current,
+        messages: [...current.messages, ...siblingMessages],
+        phase: "PLAYER_TURN",
+        updatedAt: timestamp,
+      };
+
+      saveGameSession(updated);
+      setGameSession(updated);
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [gameSession]);
 
   function handleSend(content: string) {
     if (!gameSession || gameSession.phase !== "PLAYER_TURN") return;
