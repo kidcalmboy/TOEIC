@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type ChatInputProps = {
   disabled: boolean;
@@ -10,6 +10,16 @@ type ChatInputProps = {
 export function ChatInput({ disabled, onSend }: ChatInputProps) {
   const [value, setValue] = useState("");
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (disabled) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      textAreaRef.current?.focus({ preventScroll: true });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [disabled]);
 
   function resize() {
     const element = textAreaRef.current;
