@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   decideBattleOutcome,
-  MINIMUM_BATTLE_TURNS,
 } from "../src/lib/game/outcome.ts";
 import { getMomSequence } from "../src/lib/game/mom-sequence.ts";
 import {
@@ -36,52 +35,20 @@ function evaluation(turn, battleState, player, sibling) {
   };
 }
 
-test("승패는 최소 턴 이전에 확정되지 않는다", () => {
-  const history = Array.from({ length: MINIMUM_BATTLE_TURNS - 1 }, (_, index) =>
-    evaluation(index + 1, "PLAYER_WIN", score(95), score(30)),
+test("최신 심판의 승패 판정을 즉시 반영한다", () => {
+  assert.equal(decideBattleOutcome([]), "PLAYING");
+  assert.equal(
+    decideBattleOutcome([evaluation(1, "CONTINUE", score(70), score(60))]),
+    "PLAYING",
   );
-  assert.equal(decideBattleOutcome(history), "PLAYING");
-});
-
-test("단발성 승리 신호와 상충 판정은 무시한다", () => {
-  const singleSignal = [
-    evaluation(1, "CONTINUE", score(72), score(55)),
-    evaluation(2, "CONTINUE", score(72), score(55)),
-    evaluation(3, "CONTINUE", score(72), score(55)),
-    evaluation(4, "CONTINUE", score(72), score(55)),
-    evaluation(5, "PLAYER_WIN", score(82), score(50)),
-  ];
-  assert.equal(decideBattleOutcome(singleSignal), "PLAYING");
-
-  const opposingSignal = [
-    ...singleSignal.slice(0, 2),
-    evaluation(3, "PLAYER_WIN", score(82), score(50)),
-    evaluation(4, "SIBLING_WIN", score(50), score(82)),
-    evaluation(5, "PLAYER_WIN", score(82), score(50)),
-  ];
-  assert.equal(decideBattleOutcome(opposingSignal), "PLAYING");
-});
-
-test("누적 우세가 확인되면 양쪽 승리를 각각 확정한다", () => {
-  const playerHistory = Array.from({ length: 5 }, (_, index) =>
-    evaluation(
-      index + 1,
-      index >= 3 ? "PLAYER_WIN" : "CONTINUE",
-      score(82),
-      score(50),
-    ),
+  assert.equal(
+    decideBattleOutcome([evaluation(1, "PLAYER_WIN", score(82), score(50))]),
+    "PLAYER_WIN",
   );
-  assert.equal(decideBattleOutcome(playerHistory), "PLAYER_WIN");
-
-  const siblingHistory = Array.from({ length: 5 }, (_, index) =>
-    evaluation(
-      index + 1,
-      index >= 3 ? "SIBLING_WIN" : "CONTINUE",
-      score(50),
-      score(82),
-    ),
+  assert.equal(
+    decideBattleOutcome([evaluation(1, "SIBLING_WIN", score(50), score(82))]),
+    "SIBLING_WIN",
   );
-  assert.equal(decideBattleOutcome(siblingHistory), "SIBLING_WIN");
 });
 
 test("반복과 자기모순 감점은 결과 점수를 낮춘다", () => {

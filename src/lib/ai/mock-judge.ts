@@ -2,7 +2,9 @@ import type { JudgeRequest } from "@/lib/ai/judge-schemas";
 import type { JudgeScore, JudgeVerdict } from "@/types/judge";
 import type { Message, MessageSender } from "@/types/message";
 
-const MOCK_WIN_SIGNAL_MARGIN = 9;
+const MOCK_WIN_SIGNAL_MARGIN = 14;
+
+const CONCESSION_PATTERN = /^(?:아[ ,]?|그래[ ,]?|응[ ,]?|어[ ,]?)*(?:그건\s*)?(?:인정|내가\s*(?:틀렸|잘못)|할\s*말\s*없|반박\s*못|졌(?:다|어)?)/;
 
 function clamp(value: number, min = 0, max = 100) {
   return Math.max(min, Math.min(max, Math.round(value)));
@@ -68,21 +70,26 @@ function total(score: JudgeScore) {
   ) / 6;
 }
 
-export function createMockJudgeVerdict({ messages, turnCount }: JudgeRequest): JudgeVerdict {
+export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict {
   const playerMessages = messagesFor(messages, "PLAYER");
   const siblingMessages = messagesFor(messages, "SIBLING");
   const playerScore = scoreSide(playerMessages, siblingMessages);
   const siblingScore = scoreSide(siblingMessages, playerMessages);
   const difference = total(playerScore) - total(siblingScore);
+  const playerConceded = CONCESSION_PATTERN.test(normalize(playerMessages.at(-1)?.content ?? ""));
+  const siblingConceded = CONCESSION_PATTERN.test(normalize(siblingMessages.at(-1)?.content ?? ""));
   const battleState =
-    turnCount >= 4 && difference >= MOCK_WIN_SIGNAL_MARGIN
+    siblingConceded || difference >= MOCK_WIN_SIGNAL_MARGIN
       ? "PLAYER_WIN"
-      : turnCount >= 4 && difference <= -MOCK_WIN_SIGNAL_MARGIN
+      : playerConceded || difference <= -MOCK_WIN_SIGNAL_MARGIN
         ? "SIBLING_WIN"
         : "CONTINUE";
 
-  const reason =
-    Math.abs(difference) < 8
+  const reason = siblingConceded
+    ? "동생이 더 이상 반박하지 못하고 형의 주장을 인정했다."
+    : playerConceded
+      ? "형이 더 이상 반박하지 못하고 동생의 주장을 인정했다."
+      : Math.abs(difference) < MOCK_WIN_SIGNAL_MARGIN
       ? "양쪽 모두 직전 주장에 대응해 아직 흐름이 팽팽하다."
       : difference > 0
         ? "형이 직전 공격을 더 직접적으로 받아치며 흐름을 가져왔다."
