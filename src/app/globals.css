@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --background: #dce8ee;
+  --foreground: #20282e;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  margin: 0;
+  background:
+    linear-gradient(145deg, #eaf2f5 0%, #d6e4eb 52%, #c8d8e1 100%);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+.ambient {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.ambient-left {
+  width: 22rem;
+  height: 22rem;
+  left: -10rem;
+  bottom: -8rem;
+  background: rgb(255 217 91 / 30%);
+}
+
+.ambient-right {
+  width: 26rem;
+  height: 26rem;
+  right: -13rem;
+  top: -12rem;
+  background: rgb(139 175 193 / 38%);
+}
+
+::selection {
+  background: #ffd95b;
+  color: #20282e;
+}
