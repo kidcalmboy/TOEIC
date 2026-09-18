@@ -1,6 +1,6 @@
 import "server-only";
 
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import {
   createMockOpening,
   createMockSiblingReply,
@@ -28,29 +28,25 @@ const mockProvider: SiblingProvider = {
   },
 };
 
-function createOpenAIProvider(apiKey: string): SiblingProvider {
-  const client = new OpenAI({ apiKey });
+function createGeminiProvider(apiKey: string): SiblingProvider {
+  const client = new GoogleGenAI({ apiKey });
 
   return {
     async generate(request) {
-      const response = await client.responses.create({
-        model: process.env.OPENAI_SIBLING_MODEL || "gpt-5-mini",
-        instructions: SIBLING_SYSTEM_PROMPT,
-        input: buildSiblingInput(request.messages),
-        max_output_tokens: 180,
-        store: false,
-        text: {
-          verbosity: "low",
-          format: {
-            type: "json_schema",
-            name: "sibling_reply",
-            strict: true,
-            schema: siblingResponseJsonSchema,
-          },
+      const response = await client.models.generateContent({
+        model:
+          process.env.GEMINI_SIBLING_MODEL || "gemini-3.5-flash-lite",
+        contents: buildSiblingInput(request.messages),
+        config: {
+          systemInstruction: SIBLING_SYSTEM_PROMPT,
+          maxOutputTokens: 180,
+          responseMimeType: "application/json",
+          responseJsonSchema: siblingResponseJsonSchema,
         },
       });
 
-      const parsedJson = JSON.parse(response.output_text) as unknown;
+      if (!response.text) throw new Error("Gemini returned an empty sibling response");
+      const parsedJson = JSON.parse(response.text) as unknown;
       const parsed = parseSiblingResponse(parsedJson);
       if (!parsed) throw new Error("Sibling response failed schema validation");
       return parsed;
@@ -59,13 +55,13 @@ function createOpenAIProvider(apiKey: string): SiblingProvider {
 }
 
 export async function generateSiblingResponse(request: SiblingRequest) {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return mockProvider.generate(request);
 
   try {
-    return await createOpenAIProvider(apiKey).generate(request);
+    return await createGeminiProvider(apiKey).generate(request);
   } catch (error) {
-    console.error("Sibling provider failed; using mock fallback", error);
+    console.error("Gemini sibling provider failed; using mock fallback", error);
     return mockProvider.generate(request);
   }
 }

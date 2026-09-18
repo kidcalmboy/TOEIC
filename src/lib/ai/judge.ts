@@ -1,6 +1,6 @@
 import "server-only";
 
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import { buildJudgeInput, JUDGE_SYSTEM_PROMPT } from "@/lib/ai/judge-prompts";
 import {
   judgeVerdictJsonSchema,
@@ -20,32 +20,27 @@ const mockProvider: JudgeProvider = {
   },
 };
 
-function createOpenAIProvider(apiKey: string): JudgeProvider {
-  const client = new OpenAI({ apiKey });
+function createGeminiProvider(apiKey: string): JudgeProvider {
+  const client = new GoogleGenAI({ apiKey });
 
   return {
     async evaluate(request) {
-      const response = await client.responses.create({
+      const response = await client.models.generateContent({
         model:
-          process.env.OPENAI_JUDGE_MODEL ||
-          process.env.OPENAI_SIBLING_MODEL ||
-          "gpt-5-mini",
-        instructions: JUDGE_SYSTEM_PROMPT,
-        input: buildJudgeInput(request.turnCount, request.messages),
-        max_output_tokens: 600,
-        store: false,
-        text: {
-          verbosity: "low",
-          format: {
-            type: "json_schema",
-            name: "judge_verdict",
-            strict: true,
-            schema: judgeVerdictJsonSchema,
-          },
+          process.env.GEMINI_JUDGE_MODEL ||
+          process.env.GEMINI_SIBLING_MODEL ||
+          "gemini-3.5-flash-lite",
+        contents: buildJudgeInput(request.turnCount, request.messages),
+        config: {
+          systemInstruction: JUDGE_SYSTEM_PROMPT,
+          maxOutputTokens: 600,
+          responseMimeType: "application/json",
+          responseJsonSchema: judgeVerdictJsonSchema,
         },
       });
 
-      const parsed = parseJudgeVerdict(JSON.parse(response.output_text) as unknown);
+      if (!response.text) throw new Error("Gemini returned an empty judge response");
+      const parsed = parseJudgeVerdict(JSON.parse(response.text) as unknown);
       if (!parsed) throw new Error("Judge response failed schema validation");
       return parsed;
     },
@@ -53,13 +48,13 @@ function createOpenAIProvider(apiKey: string): JudgeProvider {
 }
 
 export async function generateJudgeVerdict(request: JudgeRequest) {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return mockProvider.evaluate(request);
 
   try {
-    return await createOpenAIProvider(apiKey).evaluate(request);
+    return await createGeminiProvider(apiKey).evaluate(request);
   } catch (error) {
-    console.error("Judge provider failed; using mock fallback", error);
+    console.error("Gemini judge provider failed; using mock fallback", error);
     return mockProvider.evaluate(request);
   }
 }
