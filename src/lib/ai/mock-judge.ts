@@ -2,6 +2,8 @@ import type { JudgeRequest } from "@/lib/ai/judge-schemas";
 import type { JudgeScore, JudgeVerdict } from "@/types/judge";
 import type { Message, MessageSender } from "@/types/message";
 
+const MOCK_WIN_SIGNAL_MARGIN = 9;
+
 function clamp(value: number, min = 0, max = 100) {
   return Math.max(min, Math.min(max, Math.round(value)));
 }
@@ -73,9 +75,9 @@ export function createMockJudgeVerdict({ messages, turnCount }: JudgeRequest): J
   const siblingScore = scoreSide(siblingMessages, playerMessages);
   const difference = total(playerScore) - total(siblingScore);
   const battleState =
-    turnCount >= 4 && difference >= 28
+    turnCount >= 4 && difference >= MOCK_WIN_SIGNAL_MARGIN
       ? "PLAYER_WIN"
-      : turnCount >= 4 && difference <= -28
+      : turnCount >= 4 && difference <= -MOCK_WIN_SIGNAL_MARGIN
         ? "SIBLING_WIN"
         : "CONTINUE";
 

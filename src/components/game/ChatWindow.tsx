@@ -25,7 +25,7 @@ export function ChatWindow({ messages, phase, typingSender }: ChatWindowProps) {
   }, [messages, activeTypingSender]);
 
   return (
-    <div className={`${styles.chatBackground} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-7`} aria-live="polite">
+    <div className={`${styles.chatBackground} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-7`} aria-live="polite" aria-label="말싸움 대화 내용" role="log">
       <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col">
         <div className="mb-6 flex justify-center">
           <span className="rounded-full bg-[#718590]/18 px-3 py-1.5 text-[0.68rem] font-bold text-[#566a75]">오늘</span>

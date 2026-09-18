@@ -23,7 +23,7 @@ export function AuthShell({
   return (
     <main className="auth-canvas min-h-dvh px-5 py-8 sm:py-12">
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-6xl items-center justify-center sm:min-h-[calc(100dvh-6rem)]">
-        <section className="grid w-full overflow-hidden rounded-[2rem] border border-white/75 bg-white/90 shadow-[0_30px_90px_rgba(37,55,67,0.14)] backdrop-blur md:grid-cols-[1.08fr_0.92fr]">
+        <section className="grid min-w-0 w-full max-w-full overflow-hidden rounded-[2rem] border border-white/75 bg-white/90 shadow-[0_30px_90px_rgba(37,55,67,0.14)] backdrop-blur md:grid-cols-[1.08fr_0.92fr]">
           <div className="relative hidden min-h-[650px] overflow-hidden bg-[#b8cad5] p-12 md:flex md:flex-col md:justify-between">
             <div aria-hidden className="auth-orb auth-orb-one" />
             <div aria-hidden className="auth-orb auth-orb-two" />
@@ -61,7 +61,7 @@ export function AuthShell({
             </div>
           </div>
 
-          <div className="flex min-h-[650px] flex-col justify-center px-6 py-10 sm:px-12 lg:px-16">
+          <div className="flex min-h-[650px] min-w-0 flex-col justify-center px-6 py-10 sm:px-12 lg:px-16">
             <div className="mb-9 md:hidden">
               <span className="flex size-11 items-center justify-center rounded-2xl bg-[#ffda5c] text-lg font-black text-[#252a2d]">
                 동
@@ -78,7 +78,7 @@ export function AuthShell({
               {description}
             </p>
 
-            <div className="mt-8">{children}</div>
+            <div className="mt-8 min-w-0">{children}</div>
 
             <p className="mt-8 text-center text-sm font-medium text-[#7a8991]">
               {footerLabel}{" "}

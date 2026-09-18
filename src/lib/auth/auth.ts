@@ -23,9 +23,14 @@ function isAuthUser(value: unknown): value is AuthUser {
   const user = value as Partial<AuthUser>;
   return (
     typeof user.id === "string" &&
+    user.id.length > 0 &&
+    user.id.length <= 100 &&
     (user.kind === "GUEST" || user.kind === "LOCAL_ACCOUNT") &&
     typeof user.nickname === "string" &&
-    (typeof user.email === "string" || user.email === null) &&
+    user.nickname.trim().length > 0 &&
+    user.nickname.length <= 80 &&
+    ((typeof user.email === "string" && user.email.length <= 254) ||
+      user.email === null) &&
     typeof user.createdAt === "number"
   );
 }
@@ -48,6 +53,7 @@ export function readAuthSession(): AuthSession | null {
 
     return parsed as AuthSession;
   } catch {
+    window.sessionStorage.removeItem(AUTH_SESSION_KEY);
     return null;
   }
 }

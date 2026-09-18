@@ -1,4 +1,8 @@
+import { parseJudgeVerdict } from "@/lib/ai/judge-schemas";
+import { isMessage } from "@/lib/ai/schemas";
+import { getMomSequence } from "@/lib/game/mom-sequence";
 import type { GamePhase, GameSession, GameStatus } from "@/types/game";
+import type { JudgeEvaluation } from "@/types/judge";
 
 const GAME_SESSION_KEY = "sibling-battle:game-session";
 const SESSION_VERSION = 3;
@@ -36,29 +40,68 @@ function isStoredGameSession(value: unknown): value is StoredGameSession {
       session.version === 2 ||
       session.version === SESSION_VERSION) &&
     typeof session.id === "string" &&
+    session.id.length > 0 &&
+    session.id.length <= 100 &&
     typeof session.playerId === "string" &&
+    session.playerId.length > 0 &&
+    session.playerId.length <= 100 &&
     Array.isArray(session.messages) &&
+    session.messages.length <= 240 &&
+    session.messages.every(isMessage) &&
     GAME_STATUSES.includes(session.status as GameStatus) &&
     GAME_PHASES.includes(session.phase as GamePhase) &&
-    typeof session.turnCount === "number" &&
+    Number.isInteger(session.turnCount) &&
+    (session.turnCount ?? -1) >= 0 &&
+    (session.turnCount ?? 1001) <= 1000 &&
+    (session.judgeHistory === undefined ||
+      (Array.isArray(session.judgeHistory) &&
+        session.judgeHistory.length <= 1000 &&
+        session.judgeHistory.every(isJudgeEvaluation))) &&
     typeof session.createdAt === "number" &&
     typeof session.updatedAt === "number"
   );
 }
 
+function isJudgeEvaluation(value: unknown): value is JudgeEvaluation {
+  if (!value || typeof value !== "object") return false;
+  const evaluation = value as Partial<JudgeEvaluation>;
+  return (
+    Number.isInteger(evaluation.turn) &&
+    (evaluation.turn ?? 0) >= 1 &&
+    typeof evaluation.evaluatedAt === "number" &&
+    parseJudgeVerdict(value) !== null
+  );
+}
+
 function migrateGameSession(session: StoredGameSession): GameSession {
+  const status = session.status;
+  let phase = session.phase;
+  if (status === "PLAYING" && (phase === "MOM_SEQUENCE" || phase === "FINISHED")) {
+    phase = "PLAYER_TURN";
+  }
+  if (
+    status !== "PLAYING" &&
+    phase !== "MOM_SEQUENCE" &&
+    phase !== "FINISHED"
+  ) {
+    phase = "MOM_SEQUENCE";
+  }
+  const sequenceLength = getMomSequence(status).length;
+  const storedMomIndex =
+    typeof session.momSequenceIndex === "number" &&
+    Number.isInteger(session.momSequenceIndex) &&
+    session.momSequenceIndex >= 0
+      ? session.momSequenceIndex
+      : 0;
+
   return {
     ...session,
     version: SESSION_VERSION,
+    phase,
     judgeHistory: Array.isArray(session.judgeHistory)
       ? session.judgeHistory
       : [],
-    momSequenceIndex:
-      typeof session.momSequenceIndex === "number" &&
-      Number.isInteger(session.momSequenceIndex) &&
-      session.momSequenceIndex >= 0
-        ? session.momSequenceIndex
-        : 0,
+    momSequenceIndex: Math.min(storedMomIndex, sequenceLength),
   };
 }
 
@@ -92,9 +135,16 @@ export function readGameSession(): GameSession | null {
     }
 
     const migrated = migrateGameSession(parsed);
-    if (parsed.version !== SESSION_VERSION) saveGameSession(migrated);
+    if (
+      parsed.version !== SESSION_VERSION ||
+      parsed.phase !== migrated.phase ||
+      parsed.momSequenceIndex !== migrated.momSequenceIndex
+    ) {
+      saveGameSession(migrated);
+    }
     return migrated;
   } catch {
+    window.sessionStorage.removeItem(GAME_SESSION_KEY);
     return null;
   }
 }

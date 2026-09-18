@@ -22,11 +22,7 @@ export function ChatHeader({ onBack }: ChatHeaderProps) {
         </div>
       </div>
 
-      <button className="grid size-10 place-items-center rounded-full text-[#53656e] transition hover:bg-[#eef2f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78909c]" type="button" aria-label="대화 메뉴">
-        <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="currentColor">
-          <circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" />
-        </svg>
-      </button>
+      <div aria-hidden className="size-10" />
     </header>
   );
 }

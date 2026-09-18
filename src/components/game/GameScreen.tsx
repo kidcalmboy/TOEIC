@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ChatHeader } from "@/components/game/ChatHeader";
 import { ChatInput } from "@/components/game/ChatInput";
 import { ChatWindow } from "@/components/game/ChatWindow";
+import { GameErrorNotice } from "@/components/game/GameErrorNotice";
 import styles from "./game.module.css";
 import { mockTypingDelay } from "@/lib/ai/mock-sibling";
 import { requestJudgeVerdict } from "@/lib/ai/judge-client";
@@ -19,6 +20,8 @@ import type { Message } from "@/types/message";
 export function GameScreen() {
   const router = useRouter();
   const [gameSession, setGameSession] = useState<GameSession | null>(null);
+  const [gameError, setGameError] = useState<string | null>(null);
+  const [retryToken, setRetryToken] = useState(0);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -50,6 +53,7 @@ export function GameScreen() {
     }
 
     const expectedPhase = gameSession.phase;
+    const controller = new AbortController();
     const delay = mockTypingDelay(
       `${gameSession.id}:${gameSession.messages.length}`,
       expectedPhase === "OPENING_TYPING" ? "OPENING" : "REPLY",
@@ -66,10 +70,19 @@ export function GameScreen() {
         return;
       }
 
-      const contents = await requestSiblingMessages({
-        gameId: current.id,
-        messages: current.messages,
-      });
+      let contents: string[];
+      try {
+        setGameError(null);
+        contents = await requestSiblingMessages(
+          { gameId: current.id, messages: current.messages },
+          controller.signal,
+        );
+      } catch (error) {
+        if (controller.signal.aborted || cancelled) return;
+        console.error("Sibling request failed", error);
+        setGameError("연결을 확인한 뒤 같은 단계부터 다시 시도할 수 있습니다.");
+        return;
+      }
       if (cancelled) return;
 
       const latest = readGameSession();
@@ -96,9 +109,10 @@ export function GameScreen() {
 
     return () => {
       cancelled = true;
+      controller.abort();
       window.clearTimeout(timer);
     };
-  }, [gameSession]);
+  }, [gameSession, retryToken]);
 
   useEffect(() => {
     if (!gameSession || gameSession.phase !== "MOM_SEQUENCE") return;
@@ -169,17 +183,30 @@ export function GameScreen() {
     if (!gameSession || gameSession.phase !== "JUDGING") return;
 
     let cancelled = false;
+    const controller = new AbortController();
     const evaluate = async () => {
       const current = readGameSession();
       if (!current || current.id !== gameSession.id || current.phase !== "JUDGING") {
         return;
       }
 
-      const verdict = await requestJudgeVerdict({
-        gameId: current.id,
-        turnCount: current.turnCount,
-        messages: current.messages,
-      });
+      let verdict;
+      try {
+        setGameError(null);
+        verdict = await requestJudgeVerdict(
+          {
+            gameId: current.id,
+            turnCount: current.turnCount,
+            messages: current.messages,
+          },
+          controller.signal,
+        );
+      } catch (error) {
+        if (controller.signal.aborted || cancelled) return;
+        console.error("Judge request failed", error);
+        setGameError("판정을 마치지 못했습니다. 대화는 보존되어 있습니다.");
+        return;
+      }
       if (cancelled) return;
 
       const latest = readGameSession();
@@ -210,8 +237,15 @@ export function GameScreen() {
     void evaluate();
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [gameSession]);
+  }, [gameSession, retryToken]);
+
+  useEffect(() => {
+    if (!gameSession || gameSession.phase !== "FINISHED") return;
+    const timer = window.setTimeout(() => router.replace("/result"), 1100);
+    return () => window.clearTimeout(timer);
+  }, [gameSession, router]);
 
   function handleSend(content: string) {
     if (!gameSession || gameSession.phase !== "PLAYER_TURN") return;
@@ -232,6 +266,11 @@ export function GameScreen() {
 
     saveGameSession(updated);
     setGameSession(updated);
+  }
+
+  function handleRetry() {
+    setGameError(null);
+    setRetryToken((value) => value + 1);
   }
 
   if (!gameSession) {
@@ -256,6 +295,9 @@ export function GameScreen() {
           phase={gameSession.phase}
           typingSender={typingSender}
         />
+        {gameError ? (
+          <GameErrorNotice message={gameError} onRetry={handleRetry} />
+        ) : null}
         <ChatInput disabled={gameSession.phase !== "PLAYER_TURN"} onSend={handleSend} />
       </section>
     </main>
