@@ -80,7 +80,7 @@ src/
   → 최종 결과를 저장하고 Result로 이동
 ```
 
-브라우저 저장 데이터에는 UI 복구에 필요한 메시지, status, turn count, 최종 공개 점수만 둔다. 모델 키, 내부 prompt, Judge의 비공개 추론 정보는 저장하지 않는다.
+브라우저 저장 데이터에는 UI 복구에 필요한 메시지, status, turn count, 구조화된 턴별 판정 결과만 둔다. 모델 키, 내부 prompt, Judge의 비공개 추론 정보는 저장하지 않는다.
 
 ## 5. AI 호출 흐름
 
@@ -123,7 +123,7 @@ Judge 종료 판정에는 최소 유효 턴 수와 누적 열세 조건을 둔�
 4. **PHASE 4 — 메신저 UI (완료)**: 모바일 우선 채팅 레이아웃, 입력, 말풍선, 시간 표시
 5. **PHASE 5 — Mock AI (완료)**: 첫 시비, 문맥형 로컬 응답, 무제한 대화와 세션 복구
 6. **PHASE 6 — Sibling AI (완료)**: server route, provider adapter, schema와 안전 fallback
-7. **PHASE 7 — Judge AI**: 독립 prompt/schema, 실제 대화 기반 평가
+7. **PHASE 7 — Judge AI (완료)**: 독립 prompt/schema/provider, 실제 대화 기반 숨은 턴 평가와 fallback
 8. **PHASE 8 — 승패**: 누적 평가와 보수적인 종료 조건
 9. **PHASE 9 — 엄마 이벤트**: 입장 시스템 메시지와 승패별 시퀀스
 10. **PHASE 10 — 결과**: 점수, 등급, 결정타, 이유, 다시 싸우기

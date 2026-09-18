@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-PHASE 6이 완료되었습니다.
+PHASE 7이 완료되었습니다.
 
 - Next.js 16 App Router + TypeScript
 - Tailwind CSS 4
@@ -24,9 +24,13 @@ PHASE 6이 완료되었습니다.
 - `/api/sibling` 서버 Route Handler와 요청 검증
 - OpenAI Responses API provider 및 strict JSON schema
 - 서버·클라이언트 이중 Mock fallback
+- `/api/judge` 독립 Judge Route Handler와 별도 prompt/schema/provider
+- 매 턴 공격·방어·역공·재치·일관성·관련성 및 반복·모순 감점 평가
+- UI에는 노출하지 않는 턴별 판정 기록과 기존 세션 자동 마이그레이션
+- 실제 AI 장애 시 대화 내용 기반 deterministic Judge fallback
 - 기술 설계 문서
 
-현재 계정 로그인은 서버 인증이 아닌 MVP 브라우저 세션 어댑터입니다. 비밀번호는 저장하지 않으며, 실제 계정과 영구 전적 저장은 Supabase 연결 단계에서 교체합니다. `OPENAI_API_KEY`가 설정되면 실제 Sibling AI를 사용하고, 키가 없거나 호출이 실패하면 동일한 API 계약의 Mock provider로 자동 전환됩니다.
+현재 계정 로그인은 서버 인증이 아닌 MVP 브라우저 세션 어댑터입니다. 비밀번호는 저장하지 않으며, 실제 계정과 영구 전적 저장은 Supabase 연결 단계에서 교체합니다. `OPENAI_API_KEY`가 설정되면 실제 Sibling/Judge AI를 사용하고, 키가 없거나 호출이 실패하면 동일한 API 계약의 Mock provider로 자동 전환됩니다. PHASE 7에서는 Judge의 승패 신호를 기록만 하며, 실제 종료 조건 적용은 PHASE 8에서 진행합니다.
 
 ## AI 환경 설정
 
@@ -35,6 +39,7 @@ PHASE 6이 완료되었습니다.
 ```bash
 OPENAI_API_KEY=your_api_key
 OPENAI_SIBLING_MODEL=gpt-5-mini
+OPENAI_JUDGE_MODEL=gpt-5-mini
 ```
 
 환경변수를 설정하지 않아도 Local Mock AI로 전체 대화 흐름을 실행할 수 있습니다. API 키는 서버 Route Handler에서만 읽으며 브라우저 번들로 전달하지 않습니다.
@@ -47,6 +52,7 @@ OPENAI_SIBLING_MODEL=gpt-5-mini
 - `/intro`: 상황 설명, 핵심 규칙, 새 게임 시작
 - `/game`: 모바일 메신저 형태의 말싸움 화면
 - `/api/sibling`: 실제 AI 또는 Mock provider를 통한 동생 응답 생성
+- `/api/judge`: 실제 AI 또는 Mock provider를 통한 숨은 턴 판정
 
 ## 로컬 실행
 

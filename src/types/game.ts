@@ -1,4 +1,5 @@
 import type { Message } from "@/types/message";
+import type { JudgeEvaluation } from "@/types/judge";
 
 export type GameStatus = "PLAYING" | "PLAYER_WIN" | "SIBLING_WIN";
 
@@ -11,13 +12,14 @@ export type GamePhase =
   | "FINISHED";
 
 export type GameSession = {
-  version: 1;
+  version: 2;
   id: string;
   playerId: string;
   messages: Message[];
   status: GameStatus;
   phase: GamePhase;
   turnCount: number;
+  judgeHistory: JudgeEvaluation[];
   createdAt: number;
   updatedAt: number;
 };

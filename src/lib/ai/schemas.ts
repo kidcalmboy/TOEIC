@@ -11,7 +11,7 @@ export type SiblingResponse = {
 
 const SENDERS: MessageSender[] = ["PLAYER", "SIBLING", "MOM", "SYSTEM"];
 
-function isMessage(value: unknown): value is Message {
+export function isMessage(value: unknown): value is Message {
   if (!value || typeof value !== "object") return false;
   const message = value as Partial<Message>;
 

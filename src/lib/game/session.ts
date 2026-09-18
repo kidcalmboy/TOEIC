@@ -1,7 +1,7 @@
 import type { GamePhase, GameSession, GameStatus } from "@/types/game";
 
 const GAME_SESSION_KEY = "sibling-battle:game-session";
-const SESSION_VERSION = 1;
+const SESSION_VERSION = 2;
 
 const GAME_STATUSES: GameStatus[] = [
   "PLAYING",
@@ -18,12 +18,17 @@ const GAME_PHASES: GamePhase[] = [
   "FINISHED",
 ];
 
-function isGameSession(value: unknown): value is GameSession {
+type StoredGameSession = Omit<GameSession, "version" | "judgeHistory"> & {
+  version: 1 | 2;
+  judgeHistory?: GameSession["judgeHistory"];
+};
+
+function isStoredGameSession(value: unknown): value is StoredGameSession {
   if (!value || typeof value !== "object") return false;
 
-  const session = value as Partial<GameSession>;
+  const session = value as Partial<StoredGameSession>;
   return (
-    session.version === SESSION_VERSION &&
+    (session.version === 1 || session.version === SESSION_VERSION) &&
     typeof session.id === "string" &&
     typeof session.playerId === "string" &&
     Array.isArray(session.messages) &&
@@ -33,6 +38,16 @@ function isGameSession(value: unknown): value is GameSession {
     typeof session.createdAt === "number" &&
     typeof session.updatedAt === "number"
   );
+}
+
+function migrateGameSession(session: StoredGameSession): GameSession {
+  return {
+    ...session,
+    version: SESSION_VERSION,
+    judgeHistory: Array.isArray(session.judgeHistory)
+      ? session.judgeHistory
+      : [],
+  };
 }
 
 export function createGameSession(playerId: string): GameSession {
@@ -46,6 +61,7 @@ export function createGameSession(playerId: string): GameSession {
     status: "PLAYING",
     phase: "OPENING_TYPING",
     turnCount: 0,
+    judgeHistory: [],
     createdAt: now,
     updatedAt: now,
   };
@@ -57,12 +73,14 @@ export function readGameSession(): GameSession | null {
     if (!serialized) return null;
 
     const parsed = JSON.parse(serialized) as unknown;
-    if (!isGameSession(parsed)) {
+    if (!isStoredGameSession(parsed)) {
       window.sessionStorage.removeItem(GAME_SESSION_KEY);
       return null;
     }
 
-    return parsed;
+    const migrated = migrateGameSession(parsed);
+    if (parsed.version !== SESSION_VERSION) saveGameSession(migrated);
+    return migrated;
   } catch {
     return null;
   }

@@ -7,6 +7,7 @@ import { ChatInput } from "@/components/game/ChatInput";
 import { ChatWindow } from "@/components/game/ChatWindow";
 import styles from "./game.module.css";
 import { mockTypingDelay } from "@/lib/ai/mock-sibling";
+import { requestJudgeVerdict } from "@/lib/ai/judge-client";
 import { requestSiblingMessages } from "@/lib/ai/sibling-client";
 import { readAuthSession } from "@/lib/auth/auth";
 import { readGameSession, saveGameSession } from "@/lib/game/session";
@@ -83,7 +84,7 @@ export function GameScreen() {
       const updated: GameSession = {
         ...latest,
         messages: [...latest.messages, ...siblingMessages],
-        phase: "PLAYER_TURN",
+        phase: latest.turnCount > 0 ? "JUDGING" : "PLAYER_TURN",
         updatedAt: timestamp,
       };
 
@@ -94,6 +95,53 @@ export function GameScreen() {
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+    };
+  }, [gameSession]);
+
+  useEffect(() => {
+    if (!gameSession || gameSession.phase !== "JUDGING") return;
+
+    let cancelled = false;
+    const evaluate = async () => {
+      const current = readGameSession();
+      if (!current || current.id !== gameSession.id || current.phase !== "JUDGING") {
+        return;
+      }
+
+      const verdict = await requestJudgeVerdict({
+        gameId: current.id,
+        turnCount: current.turnCount,
+        messages: current.messages,
+      });
+      if (cancelled) return;
+
+      const latest = readGameSession();
+      if (!latest || latest.id !== current.id || latest.phase !== "JUDGING") {
+        return;
+      }
+
+      const timestamp = Date.now();
+      const updated: GameSession = {
+        ...latest,
+        judgeHistory: [
+          ...latest.judgeHistory,
+          {
+            ...verdict,
+            turn: latest.turnCount,
+            evaluatedAt: timestamp,
+          },
+        ],
+        phase: "PLAYER_TURN",
+        updatedAt: timestamp,
+      };
+
+      saveGameSession(updated);
+      setGameSession(updated);
+    };
+
+    void evaluate();
+    return () => {
+      cancelled = true;
     };
   }, [gameSession]);
 
