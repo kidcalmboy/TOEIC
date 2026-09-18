@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-PHASE 5가 완료되었습니다.
+PHASE 6이 완료되었습니다.
 
 - Next.js 16 App Router + TypeScript
 - Tailwind CSS 4
@@ -21,9 +21,23 @@ PHASE 5가 완료되었습니다.
 - 게임마다 달라지는 첫 시비와 자연스러운 타이핑 딜레이
 - 최근 메시지 주제·역공·반복·욕설을 반영하는 Local Mock AI
 - 무제한 메시지 송수신과 새로고침 세션 복구
+- `/api/sibling` 서버 Route Handler와 요청 검증
+- OpenAI Responses API provider 및 strict JSON schema
+- 서버·클라이언트 이중 Mock fallback
 - 기술 설계 문서
 
-현재 계정 로그인은 서버 인증이 아닌 MVP 브라우저 세션 어댑터입니다. 비밀번호는 저장하지 않으며, 실제 계정과 영구 전적 저장은 Supabase 연결 단계에서 교체합니다. 대화는 외부 API 없이 흐름을 검증하기 위한 Local Mock AI로 동작하며, 다음 단계에서 서버 기반 Sibling AI adapter로 교체합니다.
+현재 계정 로그인은 서버 인증이 아닌 MVP 브라우저 세션 어댑터입니다. 비밀번호는 저장하지 않으며, 실제 계정과 영구 전적 저장은 Supabase 연결 단계에서 교체합니다. `OPENAI_API_KEY`가 설정되면 실제 Sibling AI를 사용하고, 키가 없거나 호출이 실패하면 동일한 API 계약의 Mock provider로 자동 전환됩니다.
+
+## AI 환경 설정
+
+`.env.example`을 참고해 루트에 `.env.local`을 만듭니다.
+
+```bash
+OPENAI_API_KEY=your_api_key
+OPENAI_SIBLING_MODEL=gpt-5-mini
+```
+
+환경변수를 설정하지 않아도 Local Mock AI로 전체 대화 흐름을 실행할 수 있습니다. API 키는 서버 Route Handler에서만 읽으며 브라우저 번들로 전달하지 않습니다.
 
 ## 현재 경로
 
@@ -32,6 +46,7 @@ PHASE 5가 완료되었습니다.
 - `/signup`: MVP 계정 세션 생성
 - `/intro`: 상황 설명, 핵심 규칙, 새 게임 시작
 - `/game`: 모바일 메신저 형태의 말싸움 화면
+- `/api/sibling`: 실제 AI 또는 Mock provider를 통한 동생 응답 생성
 
 ## 로컬 실행
 

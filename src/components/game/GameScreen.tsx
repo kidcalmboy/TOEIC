@@ -6,11 +6,8 @@ import { ChatHeader } from "@/components/game/ChatHeader";
 import { ChatInput } from "@/components/game/ChatInput";
 import { ChatWindow } from "@/components/game/ChatWindow";
 import styles from "./game.module.css";
-import {
-  createMockOpening,
-  createMockSiblingReply,
-  mockTypingDelay,
-} from "@/lib/ai/mock-sibling";
+import { mockTypingDelay } from "@/lib/ai/mock-sibling";
+import { requestSiblingMessages } from "@/lib/ai/sibling-client";
 import { readAuthSession } from "@/lib/auth/auth";
 import { readGameSession, saveGameSession } from "@/lib/game/session";
 import type { GameSession } from "@/types/game";
@@ -55,7 +52,8 @@ export function GameScreen() {
       expectedPhase === "OPENING_TYPING" ? "OPENING" : "REPLY",
     );
 
-    const timer = window.setTimeout(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
       const current = readGameSession();
       if (
         !current ||
@@ -65,10 +63,16 @@ export function GameScreen() {
         return;
       }
 
-      const contents =
-        expectedPhase === "OPENING_TYPING"
-          ? createMockOpening(current.id)
-          : createMockSiblingReply(current.messages);
+      const contents = await requestSiblingMessages({
+        gameId: current.id,
+        messages: current.messages,
+      });
+      if (cancelled) return;
+
+      const latest = readGameSession();
+      if (!latest || latest.id !== current.id || latest.phase !== expectedPhase) {
+        return;
+      }
       const timestamp = Date.now();
       const siblingMessages: Message[] = contents.map((content, index) => ({
         id: `message_${crypto.randomUUID()}`,
@@ -77,8 +81,8 @@ export function GameScreen() {
         timestamp: timestamp + index,
       }));
       const updated: GameSession = {
-        ...current,
-        messages: [...current.messages, ...siblingMessages],
+        ...latest,
+        messages: [...latest.messages, ...siblingMessages],
         phase: "PLAYER_TURN",
         updatedAt: timestamp,
       };
@@ -87,7 +91,10 @@ export function GameScreen() {
       setGameSession(updated);
     }, delay);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [gameSession]);
 
   function handleSend(content: string) {

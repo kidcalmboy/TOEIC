@@ -122,7 +122,7 @@ Judge 종료 판정에는 최소 유효 턴 수와 누적 열세 조건을 둔�
 3. **PHASE 3 — Intro (완료)**: 상황 설명, 접근 보호, 게임 세션 생성
 4. **PHASE 4 — 메신저 UI (완료)**: 모바일 우선 채팅 레이아웃, 입력, 말풍선, 시간 표시
 5. **PHASE 5 — Mock AI (완료)**: 첫 시비, 문맥형 로컬 응답, 무제한 대화와 세션 복구
-6. **PHASE 6 — Sibling AI**: server route, provider adapter, schema와 안전 fallback
+6. **PHASE 6 — Sibling AI (완료)**: server route, provider adapter, schema와 안전 fallback
 7. **PHASE 7 — Judge AI**: 독립 prompt/schema, 실제 대화 기반 평가
 8. **PHASE 8 — 승패**: 누적 평가와 보수적인 종료 조건
 9. **PHASE 9 — 엄마 이벤트**: 입장 시스템 메시지와 승패별 시퀀스
