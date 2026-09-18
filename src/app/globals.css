@@ -97,3 +97,79 @@ textarea {
 .auth-secondary-button:hover:not(:disabled) { background: #f5f8f9; }
 .auth-primary-button:focus-visible, .auth-secondary-button:focus-visible { outline: 3px solid rgb(127 156 171 / 30%); outline-offset: 2px; }
 .auth-primary-button:disabled, .auth-secondary-button:disabled { cursor: not-allowed; opacity: 0.58; }
+
+.intro-canvas {
+  background:
+    radial-gradient(circle at 8% 85%, rgb(255 218 92 / 25%), transparent 22rem),
+    radial-gradient(circle at 92% 8%, rgb(112 151 171 / 22%), transparent 28rem),
+    linear-gradient(145deg, #edf4f6 0%, #dce8ee 52%, #cedee6 100%);
+}
+
+.intro-glow {
+  position: absolute;
+  top: -12rem;
+  left: 28%;
+  width: 30rem;
+  height: 30rem;
+  border-radius: 999px;
+  background: rgb(255 218 92 / 9%);
+  pointer-events: none;
+}
+
+.intro-phone-orb {
+  position: absolute;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 999px;
+  border: 5rem solid rgb(255 255 255 / 16%);
+}
+
+.intro-start-button {
+  display: flex;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 3.6rem;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #24333b;
+  border-radius: 1rem;
+  background: #24333b;
+  padding: 0 1.25rem;
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 800;
+  transition: transform 150ms ease, background 150ms ease, opacity 150ms ease;
+}
+
+.intro-start-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #172329;
+}
+
+.intro-start-button:focus-visible {
+  outline: 3px solid rgb(127 156 171 / 30%);
+  outline-offset: 3px;
+}
+
+.intro-start-button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.typing-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #526670;
+  animation: intro-pulse 900ms ease-in-out infinite alternate;
+}
+
+@keyframes intro-pulse {
+  from { opacity: 0.35; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot { animation: none; }
+  .intro-start-button { transition: none; }
+}

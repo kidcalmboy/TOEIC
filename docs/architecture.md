@@ -119,7 +119,7 @@ Judge 종료 판정에는 최소 유효 턴 수와 누적 열세 조건을 둔�
 
 1. **PHASE 1 — 기반**: 공식 Next.js 골격, TypeScript/Tailwind/ESLint, 메타데이터, 설계 문서
 2. **PHASE 2 — 인증 (완료)**: 로그인 UI, 회원가입 진입, Guest nickname/session, auth adapter
-3. **PHASE 3 — Intro**: 상황 설명, 접근 보호, 게임 세션 생성
+3. **PHASE 3 — Intro (완료)**: 상황 설명, 접근 보호, 게임 세션 생성
 4. **PHASE 4 — 메신저 UI**: 모바일 우선 채팅 레이아웃, 입력, 말풍선, 시간 표시
 5. **PHASE 5 — Mock AI**: 첫 시비, 문맥형 로컬 응답, 무제한 대화와 세션 복구
 6. **PHASE 6 — Sibling AI**: server route, provider adapter, schema와 안전 fallback
