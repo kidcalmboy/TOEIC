@@ -1,0 +1,84 @@
+.stage {
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 15% 85%, rgb(255 218 92 / 18%), transparent 24rem),
+    radial-gradient(circle at 88% 12%, rgb(112 151 171 / 18%), transparent 28rem),
+    #e8f0f3;
+}
+
+.messenger {
+  height: 100dvh;
+  background: #b8c9d4;
+}
+
+.chatBackground {
+  background-color: #b8c9d4;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgb(255 255 255 / 8%) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 78% 72%, rgb(61 82 94 / 5%) 0 1px, transparent 1.5px);
+  background-size: 34px 34px, 42px 42px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(80 101 113 / 25%) transparent;
+}
+
+.bubble {
+  position: relative;
+  max-width: min(77%, 30rem);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bubbleSibling::before,
+.bubbleMom::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -0.35rem;
+  width: 0.75rem;
+  height: 0.8rem;
+  background: inherit;
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+}
+
+.bubblePlayer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -0.35rem;
+  width: 0.75rem;
+  height: 0.8rem;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.typingDot {
+  display: block;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: #829098;
+  animation: typing-bounce 900ms ease-in-out infinite;
+}
+
+.typingDot:nth-child(2) { animation-delay: 140ms; }
+.typingDot:nth-child(3) { animation-delay: 280ms; }
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-0.22rem); opacity: 1; }
+}
+
+@media (min-width: 640px) {
+  .stage { padding: 1.5rem; }
+  .messenger {
+    height: calc(100dvh - 3rem);
+    max-height: 900px;
+    border: 1px solid rgb(255 255 255 / 75%);
+    border-radius: 1.75rem;
+    box-shadow: 0 28px 80px rgb(37 55 67 / 18%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typingDot { animation: none; }
+}
