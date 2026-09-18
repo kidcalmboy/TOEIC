@@ -12,7 +12,7 @@ export type GamePhase =
   | "FINISHED";
 
 export type GameSession = {
-  version: 2;
+  version: 3;
   id: string;
   playerId: string;
   messages: Message[];
@@ -20,6 +20,7 @@ export type GameSession = {
   phase: GamePhase;
   turnCount: number;
   judgeHistory: JudgeEvaluation[];
+  momSequenceIndex: number;
   createdAt: number;
   updatedAt: number;
 };

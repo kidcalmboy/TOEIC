@@ -10,15 +10,19 @@ import type { Message } from "@/types/message";
 type ChatWindowProps = {
   messages: Message[];
   phase: GamePhase;
+  typingSender?: "SIBLING" | "MOM";
 };
 
-export function ChatWindow({ messages, phase }: ChatWindowProps) {
+export function ChatWindow({ messages, phase, typingSender }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
-  const isTyping = phase === "OPENING_TYPING" || phase === "SIBLING_TYPING";
+  const activeTypingSender =
+    phase === "OPENING_TYPING" || phase === "SIBLING_TYPING"
+      ? "SIBLING"
+      : typingSender;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, isTyping]);
+  }, [messages, activeTypingSender]);
 
   return (
     <div className={`${styles.chatBackground} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-7`} aria-live="polite">
@@ -29,7 +33,7 @@ export function ChatWindow({ messages, phase }: ChatWindowProps) {
 
         <div className="space-y-4">
           {messages.map((message) => <MessageBubble key={message.id} message={message} />)}
-          {isTyping ? <TypingIndicator /> : null}
+          {activeTypingSender ? <TypingIndicator sender={activeTypingSender} /> : null}
         </div>
 
         <div className="min-h-4 flex-1" />

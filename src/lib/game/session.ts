@@ -1,7 +1,7 @@
 import type { GamePhase, GameSession, GameStatus } from "@/types/game";
 
 const GAME_SESSION_KEY = "sibling-battle:game-session";
-const SESSION_VERSION = 2;
+const SESSION_VERSION = 3;
 
 const GAME_STATUSES: GameStatus[] = [
   "PLAYING",
@@ -18,9 +18,13 @@ const GAME_PHASES: GamePhase[] = [
   "FINISHED",
 ];
 
-type StoredGameSession = Omit<GameSession, "version" | "judgeHistory"> & {
-  version: 1 | 2;
+type StoredGameSession = Omit<
+  GameSession,
+  "version" | "judgeHistory" | "momSequenceIndex"
+> & {
+  version: 1 | 2 | 3;
   judgeHistory?: GameSession["judgeHistory"];
+  momSequenceIndex?: number;
 };
 
 function isStoredGameSession(value: unknown): value is StoredGameSession {
@@ -28,7 +32,9 @@ function isStoredGameSession(value: unknown): value is StoredGameSession {
 
   const session = value as Partial<StoredGameSession>;
   return (
-    (session.version === 1 || session.version === SESSION_VERSION) &&
+    (session.version === 1 ||
+      session.version === 2 ||
+      session.version === SESSION_VERSION) &&
     typeof session.id === "string" &&
     typeof session.playerId === "string" &&
     Array.isArray(session.messages) &&
@@ -47,6 +53,12 @@ function migrateGameSession(session: StoredGameSession): GameSession {
     judgeHistory: Array.isArray(session.judgeHistory)
       ? session.judgeHistory
       : [],
+    momSequenceIndex:
+      typeof session.momSequenceIndex === "number" &&
+      Number.isInteger(session.momSequenceIndex) &&
+      session.momSequenceIndex >= 0
+        ? session.momSequenceIndex
+        : 0,
   };
 }
 
@@ -62,6 +74,7 @@ export function createGameSession(playerId: string): GameSession {
     phase: "OPENING_TYPING",
     turnCount: 0,
     judgeHistory: [],
+    momSequenceIndex: 0,
     createdAt: now,
     updatedAt: now,
   };

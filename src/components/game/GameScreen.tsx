@@ -11,6 +11,7 @@ import { requestJudgeVerdict } from "@/lib/ai/judge-client";
 import { requestSiblingMessages } from "@/lib/ai/sibling-client";
 import { readAuthSession } from "@/lib/auth/auth";
 import { decideBattleOutcome } from "@/lib/game/outcome";
+import { getMomSequence } from "@/lib/game/mom-sequence";
 import { readGameSession, saveGameSession } from "@/lib/game/session";
 import type { GameSession } from "@/types/game";
 import type { Message } from "@/types/message";
@@ -100,6 +101,71 @@ export function GameScreen() {
   }, [gameSession]);
 
   useEffect(() => {
+    if (!gameSession || gameSession.phase !== "MOM_SEQUENCE") return;
+
+    const sequence = getMomSequence(gameSession.status);
+    const cue = sequence[gameSession.momSequenceIndex];
+    if (!cue) {
+      const finishTimer = window.setTimeout(() => {
+        const latest = readGameSession();
+        if (
+          !latest ||
+          latest.id !== gameSession.id ||
+          latest.phase !== "MOM_SEQUENCE"
+        ) {
+          return;
+        }
+
+        const finished: GameSession = {
+          ...latest,
+          phase: "FINISHED",
+          updatedAt: Date.now(),
+        };
+        saveGameSession(finished);
+        setGameSession(finished);
+      }, 0);
+
+      return () => window.clearTimeout(finishTimer);
+    }
+
+    const expectedIndex = gameSession.momSequenceIndex;
+    const timer = window.setTimeout(() => {
+      const latest = readGameSession();
+      if (
+        !latest ||
+        latest.id !== gameSession.id ||
+        latest.phase !== "MOM_SEQUENCE" ||
+        latest.momSequenceIndex !== expectedIndex
+      ) {
+        return;
+      }
+
+      const timestamp = Date.now();
+      const nextIndex = expectedIndex + 1;
+      const updated: GameSession = {
+        ...latest,
+        messages: [
+          ...latest.messages,
+          {
+            id: `message_${crypto.randomUUID()}`,
+            sender: cue.sender,
+            content: cue.content,
+            timestamp,
+          },
+        ],
+        momSequenceIndex: nextIndex,
+        phase: nextIndex >= sequence.length ? "FINISHED" : "MOM_SEQUENCE",
+        updatedAt: timestamp,
+      };
+
+      saveGameSession(updated);
+      setGameSession(updated);
+    }, cue.delay);
+
+    return () => window.clearTimeout(timer);
+  }, [gameSession]);
+
+  useEffect(() => {
     if (!gameSession || gameSession.phase !== "JUDGING") return;
 
     let cancelled = false;
@@ -172,11 +238,24 @@ export function GameScreen() {
     return <main className={`${styles.stage} grid place-items-center px-5 text-sm font-bold text-[#526670]`}>채팅방을 불러오는 중...</main>;
   }
 
+  const nextMomCue =
+    gameSession.phase === "MOM_SEQUENCE"
+      ? getMomSequence(gameSession.status)[gameSession.momSequenceIndex]
+      : undefined;
+  const typingSender =
+    nextMomCue?.sender === "MOM" || nextMomCue?.sender === "SIBLING"
+      ? nextMomCue.sender
+      : undefined;
+
   return (
     <main className={`${styles.stage} flex items-center justify-center`}>
       <section className={`${styles.messenger} flex w-full max-w-3xl flex-col overflow-hidden`} aria-label="동생과의 말싸움 채팅방">
         <ChatHeader onBack={() => router.push("/intro")} />
-        <ChatWindow messages={gameSession.messages} phase={gameSession.phase} />
+        <ChatWindow
+          messages={gameSession.messages}
+          phase={gameSession.phase}
+          typingSender={typingSender}
+        />
         <ChatInput disabled={gameSession.phase !== "PLAYER_TURN"} onSend={handleSend} />
       </section>
     </main>
