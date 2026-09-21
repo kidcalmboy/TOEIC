@@ -1,6 +1,6 @@
 # 자백 (AI interrogation game)
 
-수사 정보를 토대로 AI 용의자를 자유롭게 심문하고 범행 자백을 받아내는 모바일 우선 추리 게임입니다.
+AI 용의자의 말과 행동만을 토대로 자유롭게 심문하고 범행 자백을 받아내는 모바일 우선 심리 추리 게임입니다.
 
 ## 현재 상태
 
@@ -16,10 +16,10 @@ PHASE 13까지 MVP 구현과 검증이 완료되었습니다.
 - 실제 게임 소개 화면과 세션 가드
 - 새 GameSession 생성 및 브라우저 세션 저장
 - 모바일 우선 용의자 심문 화면
-- 취조실 헤더, 심문 기록, 읽기 전용 수사 정보, 심문 입력창
+- 영화식 타자기 사건 브리핑과 취조실 심문 화면
 - Enter 전송 및 Shift + Enter 줄바꿈 입력 UX
 - 사건별 최초 증언과 자연스러운 타이핑 딜레이
-- 수사 정보 조합에 반응하는 Local Mock 용의자
+- 질문 흐름과 심리 접근에 반응하는 Local Mock 용의자
 - 무제한 메시지 송수신과 새로고침 세션 복구
 - `/api/sibling` 서버 Route Handler와 요청 검증
 - Gemini API provider 및 structured JSON schema
@@ -64,7 +64,8 @@ GEMINI_JUDGE_MODEL=gemini-3.5-flash-lite
 - `/login`: 이메일 로그인과 Guest Login
 - `/signup`: MVP 계정 세션 생성
 - `/intro`: 상황 설명, 핵심 규칙, 새 게임 시작
-- `/game`: 자유 심문, 수사 정보, 자백 게이지 화면
+- `/briefing`: 클릭·Space로 진행하는 타자기 사건 인트로
+- `/game`: 자유 심문과 비수치 행동 관찰 화면
 - `/result`: 점수, 등급, 결정적 질문과 심문 결과
 - `/api/sibling`: 실제 AI 또는 Mock provider를 통한 용의자 응답 생성
 - `/api/judge`: 실제 AI 또는 Mock provider를 통한 심리·자백 판정

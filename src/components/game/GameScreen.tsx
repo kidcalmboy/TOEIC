@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ChatHeader } from "@/components/game/ChatHeader";
 import { ChatInput } from "@/components/game/ChatInput";
 import { ChatWindow } from "@/components/game/ChatWindow";
-import { EvidencePanel } from "@/components/game/EvidencePanel";
+import { SuspectObservation } from "@/components/game/SuspectObservation";
 import { GameErrorNotice } from "@/components/game/GameErrorNotice";
 import styles from "./game.module.css";
 import { mockTypingDelay } from "@/lib/ai/mock-sibling";
@@ -286,7 +286,6 @@ export function GameScreen() {
     nextMomCue?.sender === "MOM" || nextMomCue?.sender === "SIBLING"
       ? nextMomCue.sender
       : undefined;
-  const confessionLevel = gameSession.judgeHistory.at(-1)?.confessionLevel ?? 8;
   const latestAnalysis = gameSession.judgeHistory.at(-1);
 
   return (
@@ -301,8 +300,7 @@ export function GameScreen() {
         {gameError ? (
           <GameErrorNotice message={gameError} onRetry={handleRetry} />
         ) : null}
-        <EvidencePanel
-          confessionLevel={confessionLevel}
+        <SuspectObservation
           rapportLevel={latestAnalysis?.rapportLevel ?? 12}
           anxietyLevel={latestAnalysis?.anxietyLevel ?? 18}
           resistanceLevel={latestAnalysis?.resistanceLevel ?? 78}

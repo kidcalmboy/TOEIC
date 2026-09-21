@@ -6,7 +6,7 @@ export const metadata: Metadata = {
     default: "자백",
     template: "%s | 자백",
   },
-  description: "수사 정보로 AI 용의자를 심문해 자백을 받아내는 추리 게임",
+  description: "AI 용의자의 말과 행동을 분석해 자백을 받아내는 심리 추리 게임",
 };
 
 export const viewport: Viewport = {

@@ -11,7 +11,7 @@ export const COURT_CASE = {
     "시간을 묻는 질문에서 시선을 피하고 사소한 행동을 과도하게 설명한다.",
     "강한 비난보다 자신의 선택을 합리화할 기회를 줄 때 말이 많아진다.",
   ],
-  evidence: [
+  hiddenFacts: [
     {
       id: "access-log",
       name: "출입 카드 기록",
@@ -32,5 +32,3 @@ export const COURT_CASE = {
     },
   ],
 } as const;
-
-export type InvestigationClue = (typeof COURT_CASE.evidence)[number];

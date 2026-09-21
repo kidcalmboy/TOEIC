@@ -9,8 +9,8 @@ import { COURT_CASE } from "@/lib/game/case";
 
 const rules = [
   { icon: "?", title: "자유 심문", detail: "정해진 선택지 없이 직접 질문하세요" },
-  { icon: "▣", title: "수사 정보", detail: "정보는 자동 제출되지 않습니다" },
-  { icon: "%", title: "자백 게이지", detail: "용의자의 심리 변화를 읽으세요" },
+  { icon: "◉", title: "행동 관찰", detail: "표정과 말투의 변화를 읽으세요" },
+  { icon: "…", title: "심리 추론", detail: "질문만으로 숨은 진실을 찾으세요" },
 ];
 
 export function IntroScreen() {
@@ -46,7 +46,7 @@ export function IntroScreen() {
     if (!authSession || isStarting) return;
     setIsStarting(true);
     startNewGameSession(authSession.user.id);
-    router.push("/game");
+    router.push("/briefing");
   }
 
   function handleLogout() {
@@ -87,7 +87,7 @@ export function IntroScreen() {
                 {COURT_CASE.summary}
               </p>
               <p className="mt-3 text-[0.95rem] font-extrabold text-[#354852] sm:text-base">
-                수사 정보를 조합해 진술을 흔들고 자백을 받아내세요.
+                증거 목록 없이 대화와 행동만으로 자백을 받아내세요.
               </p>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-3 lg:max-w-2xl">
@@ -113,10 +113,10 @@ export function IntroScreen() {
                 <div className="space-y-3">
                   <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">저는 밤 8시 전에 미디어실을 떠났습니다.</div>
                   <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">그 뒤로는 절대 다시 들어가지 않았어요.</div>
-                  <div className="rounded-lg bg-[#8f2228] px-4 py-3 text-sm font-black leading-6 text-white shadow-lg">8시 42분 출입 기록은 어떻게 설명하시죠?</div>
-                  <div className="rounded-lg border-2 border-[#ad8439] bg-white px-4 py-3 text-sm font-bold leading-5 text-[#392d1d]">자백 가능성 <span className="float-right text-[#8f2228]">64%</span></div>
+                  <div className="rounded-lg bg-[#8f2228] px-4 py-3 text-sm font-black leading-6 text-white shadow-lg">왜 ‘다시 들어갔다’는 말을 먼저 꺼냈죠?</div>
+                  <div className="rounded-lg border-2 border-[#ad8439] bg-white px-4 py-3 text-sm font-bold leading-5 text-[#392d1d]">그가 입술을 깨물며 시선을 피한다.</div>
                 </div>
-                <div className="mt-7 text-center text-xs font-black text-[#755a30]">진실은 기록 속에 있다.</div>
+                <div className="mt-7 text-center text-xs font-black text-[#755a30]">진실은 말 사이에 숨어 있다.</div>
               </div>
             </div>
           </div>
