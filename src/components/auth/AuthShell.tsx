@@ -30,14 +30,14 @@ export function AuthShell({
 
             <div className="relative flex items-center gap-3">
               <span className="flex size-12 items-center justify-center rounded-lg bg-[#8f2228] text-xl font-black text-white">
-                法
+                白
               </span>
               <div>
                 <p className="text-xs font-black tracking-[0.2em] text-[#536873]">
-                  COURTROOM MYSTERY
+                  INTERROGATION GAME
                 </p>
                 <p className="mt-0.5 text-sm font-bold text-[#26343c]">
-                  이의 있습니다!
+                  자백
                 </p>
               </div>
             </div>
@@ -55,8 +55,8 @@ export function AuthShell({
                 기록은 거짓말하지 않는다.
               </p>
               <p className="mt-4 text-sm font-medium leading-6 text-[#536a76]">
-                증언을 듣고 증거를 대조하세요.
-                <br />결정적인 모순을 찾아내십시오.
+                정보를 연결해 진술의 빈틈을 파고드세요.
+                <br />범행을 인정하는 자백을 받아내십시오.
               </p>
             </div>
           </div>
@@ -64,7 +64,7 @@ export function AuthShell({
           <div className="flex min-h-[650px] min-w-0 flex-col justify-center px-6 py-10 sm:px-12 lg:px-16">
             <div className="mb-9 md:hidden">
               <span className="flex size-11 items-center justify-center rounded-lg bg-[#8f2228] text-lg font-black text-white">
-                法
+                白
               </span>
             </div>
 

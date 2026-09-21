@@ -2,9 +2,8 @@ import type { JudgeRequest } from "@/lib/ai/judge-schemas";
 import type { JudgeScore, JudgeVerdict } from "@/types/judge";
 import type { Message, MessageSender } from "@/types/message";
 
-const MOCK_WIN_SIGNAL_MARGIN = 14;
-
-const CONCESSION_PATTERN = /(?:인정|제가\s*다시\s*들어간\s*건\s*맞|진술을\s*정정|제가\s*(?:틀렸|잘못)|할\s*말\s*없|반박\s*못)/;
+const CONFESSION_PATTERN = /(?:제가|내가).*(?:usb).*(?:가져갔|훔쳤|숨겼)|(?:usb).*(?:제가|내가).*(?:가져갔|훔쳤|숨겼)|제가\s*범인/;
+const GIVE_UP_PATTERN = /(?:심문|수사).*(?:포기|그만)|더\s*이상\s*못하겠/;
 
 function clamp(value: number, min = 0, max = 100) {
   return Math.max(min, Math.min(max, Math.round(value)));
@@ -57,46 +56,34 @@ function scoreSide(own: Message[], opponent: Message[]): JudgeScore {
   };
 }
 
-function total(score: JudgeScore) {
-  return (
-    score.attack +
-    score.defense +
-    score.counter +
-    score.wit +
-    score.consistency +
-    score.relevance -
-    score.repetitionPenalty * 2 -
-    score.contradictionPenalty * 2
-  ) / 6;
-}
-
 export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict {
   const playerMessages = messagesFor(messages, "PLAYER");
   const siblingMessages = messagesFor(messages, "SIBLING");
   const playerScore = scoreSide(playerMessages, siblingMessages);
   const siblingScore = scoreSide(siblingMessages, playerMessages);
-  const difference = total(playerScore) - total(siblingScore);
-  const playerConceded = CONCESSION_PATTERN.test(normalize(playerMessages.at(-1)?.content ?? ""));
-  const siblingConceded = CONCESSION_PATTERN.test(normalize(siblingMessages.at(-1)?.content ?? ""));
-  const battleState =
-    siblingConceded || difference >= MOCK_WIN_SIGNAL_MARGIN
-      ? "PLAYER_WIN"
-      : playerConceded || difference <= -MOCK_WIN_SIGNAL_MARGIN
-        ? "SIBLING_WIN"
-        : "CONTINUE";
+  const playerText = normalize(playerMessages.map((message) => message.content).join(" "));
+  const siblingText = normalize(siblingMessages.map((message) => message.content).join(" "));
+  const confessed = CONFESSION_PATTERN.test(siblingText);
+  const gaveUp = GIVE_UP_PATTERN.test(normalize(playerMessages.at(-1)?.content ?? ""));
+  const evidenceCount = ["출입 카드", "단체 채팅", "카페 영수증"].filter((term) =>
+    playerText.includes(term),
+  ).length;
+  const confessionLevel = confessed
+    ? 100
+    : clamp(10 + evidenceCount * 24 + playerMessages.length * 4, 0, 92);
+  const battleState = confessed ? "PLAYER_WIN" : gaveUp ? "SIBLING_WIN" : "CONTINUE";
 
-  const reason = siblingConceded
-    ? "결정적 증거로 증언의 모순이 드러났고 증인이 진술을 정정했다."
-    : playerConceded
-      ? "변호인이 더 이상 유효한 반박을 이어가지 못했다."
-      : Math.abs(difference) < MOCK_WIN_SIGNAL_MARGIN
-      ? "양쪽 모두 직전 주장에 대응해 아직 흐름이 팽팽하다."
-      : difference > 0
-        ? "변호인이 증언의 허점을 직접적으로 추궁했다."
-        : "증인이 변호인의 추궁에 일관되게 답변했다.";
+  const reason = confessed
+    ? "용의자가 USB를 가져간 사실을 명확하게 자백했다."
+    : gaveUp
+      ? "수사관이 심문을 포기했다."
+      : evidenceCount > 0
+        ? "증거를 근거로 한 추궁이 용의자의 진술을 흔들고 있다."
+        : "아직 자백을 이끌어낼 결정적인 심리 압박이 부족하다.";
 
   return {
     battleState,
+    confessionLevel,
     playerScore,
     siblingScore,
     reason,

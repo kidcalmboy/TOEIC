@@ -15,20 +15,33 @@ function findLastPlayerMessage(messages: Message[]) {
 
 export function createMockOpening() {
   return [
-    "선서하겠습니다. 저는 밤 8시 전에 미디어실을 떠났습니다.",
+    "전 이미 말씀드렸습니다. 밤 8시 전에 미디어실을 떠났어요.",
     "그 뒤로는 다시 들어간 적이 없습니다.",
   ];
 }
 
 export function createMockSiblingReply(messages: Message[]) {
   const content = findLastPlayerMessage(messages)?.content.toLowerCase() ?? "";
+  const fullInterrogation = messages
+    .filter((message) => message.sender === "PLAYER")
+    .map((message) => message.content.toLowerCase())
+    .join(" ");
+  const hasAccessRecord = fullInterrogation.includes("출입 카드") || fullInterrogation.includes("8시 42분");
+  const hasGroupChat = fullInterrogation.includes("단체 채팅") || fullInterrogation.includes("usb 챙겨");
+
+  if (hasAccessRecord && hasGroupChat) {
+    return [
+      "...알겠습니다. 더는 부인할 수 없네요. 제가 USB를 가져갔습니다.",
+      "경쟁작을 탈락시키고 싶어서 다시 미디어실에 들어갔습니다.",
+    ];
+  }
 
   if (content.includes("출입 카드") || content.includes("8시 42분")) {
-    return ["그 기록이 남아 있었나요... 제가 다시 들어간 건 맞습니다."];
+    return ["그 기록이 남아 있었나요... 다시 들어간 건 맞지만 USB는 건드리지 않았습니다."];
   }
 
   if (content.includes("단체 채팅") || content.includes("usb 챙겨")) {
-    return ["...그 메시지는 제가 보낸 게 맞습니다. 진술을 정정하겠습니다."];
+    return ["...그 메시지는 제가 보낸 게 맞습니다. 하지만 USB를 가져갔다는 뜻은 아니었어요."];
   }
 
   if (content.includes("카페 영수증")) {

@@ -28,6 +28,7 @@ function evaluation(turn, battleState, player, sibling) {
     turn,
     evaluatedAt: turn,
     battleState,
+    confessionLevel: battleState === "PLAYER_WIN" ? 100 : 20,
     playerScore: player,
     siblingScore: sibling,
     reason: "실제 대화 흐름을 기준으로 한 판정",

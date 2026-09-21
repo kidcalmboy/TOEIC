@@ -14,7 +14,6 @@ import { requestSiblingMessages } from "@/lib/ai/sibling-client";
 import { readAuthSession } from "@/lib/auth/auth";
 import { decideBattleOutcome } from "@/lib/game/outcome";
 import { getMomSequence } from "@/lib/game/mom-sequence";
-import type { CourtEvidence } from "@/lib/game/case";
 import { readGameSession, saveGameSession } from "@/lib/game/session";
 import type { GameSession } from "@/types/game";
 import type { Message } from "@/types/message";
@@ -206,7 +205,7 @@ export function GameScreen() {
       } catch (error) {
         if (controller.signal.aborted || cancelled) return;
         console.error("Judge request failed", error);
-        setGameError("판정을 마치지 못했습니다. 대화는 보존되어 있습니다.");
+        setGameError("심리 분석을 마치지 못했습니다. 대화는 보존되어 있습니다.");
         return;
       }
       if (cancelled) return;
@@ -270,17 +269,13 @@ export function GameScreen() {
     setGameSession(updated);
   }
 
-  function handlePresentEvidence(evidence: CourtEvidence) {
-    handleSend(`이의 있습니다! [증거: ${evidence.name}] ${evidence.detail}`);
-  }
-
   function handleRetry() {
     setGameError(null);
     setRetryToken((value) => value + 1);
   }
 
   if (!gameSession) {
-    return <main className={`${styles.stage} grid place-items-center px-5 text-sm font-bold text-[#6d5738]`}>법정 기록을 불러오는 중...</main>;
+    return <main className={`${styles.stage} grid place-items-center px-5 text-sm font-bold text-[#6d5738]`}>심문 기록을 불러오는 중...</main>;
   }
 
   const nextMomCue =
@@ -291,10 +286,11 @@ export function GameScreen() {
     nextMomCue?.sender === "MOM" || nextMomCue?.sender === "SIBLING"
       ? nextMomCue.sender
       : undefined;
+  const confessionLevel = gameSession.judgeHistory.at(-1)?.confessionLevel ?? 8;
 
   return (
     <main className={`${styles.stage} flex items-center justify-center`}>
-      <section className={`${styles.messenger} flex w-full max-w-4xl flex-col overflow-hidden`} aria-label="법정 심문">
+      <section className={`${styles.messenger} flex w-full max-w-4xl flex-col overflow-hidden`} aria-label="용의자 심문">
         <ChatHeader onBack={() => router.push("/intro")} />
         <ChatWindow
           messages={gameSession.messages}
@@ -304,10 +300,7 @@ export function GameScreen() {
         {gameError ? (
           <GameErrorNotice message={gameError} onRetry={handleRetry} />
         ) : null}
-        <EvidencePanel
-          disabled={gameSession.phase !== "PLAYER_TURN"}
-          onPresent={handlePresentEvidence}
-        />
+        <EvidencePanel confessionLevel={confessionLevel} isAnalyzing={gameSession.phase === "JUDGING"} />
         <ChatInput disabled={gameSession.phase !== "PLAYER_TURN"} onSend={handleSend} />
       </section>
     </main>

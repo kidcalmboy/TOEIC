@@ -5,7 +5,7 @@ export const COURT_CASE = {
     "교내 영상제 결승작이 담긴 USB가 밤 8시 30분에서 9시 사이 미디어실에서 사라졌다.",
   witness: "한민수",
   testimony:
-    "증인은 밤 8시 전에 미디어실을 떠났으며 이후 다시 들어간 적이 없다고 주장한다.",
+    "용의자는 밤 8시 전에 미디어실을 떠났으며 이후 다시 들어간 적이 없다고 주장한다.",
   evidence: [
     {
       id: "access-log",
@@ -28,4 +28,4 @@ export const COURT_CASE = {
   ],
 } as const;
 
-export type CourtEvidence = (typeof COURT_CASE.evidence)[number];
+export type InvestigationClue = (typeof COURT_CASE.evidence)[number];

@@ -25,10 +25,10 @@ export function ChatWindow({ messages, phase, typingSender }: ChatWindowProps) {
   }, [messages, activeTypingSender]);
 
   return (
-    <div className={`${styles.chatBackground} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-7`} aria-live="polite" aria-label="법정 심문 기록" role="log">
+    <div className={`${styles.chatBackground} min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-7`} aria-live="polite" aria-label="심문 기록" role="log">
       <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
         <div className="mb-6 flex justify-center">
-          <span className="rounded-sm border border-[#cbb98d] bg-[#fff8e8] px-3 py-1.5 text-[0.68rem] font-black tracking-[0.12em] text-[#72572e]">COURT IS NOW IN SESSION</span>
+          <span className="rounded-sm border border-[#cbb98d] bg-[#fff8e8] px-3 py-1.5 text-[0.68rem] font-black tracking-[0.12em] text-[#72572e]">INTERROGATION IN PROGRESS</span>
         </div>
 
         <div className="space-y-4">

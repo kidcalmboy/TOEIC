@@ -10,12 +10,12 @@ export type MomSequenceCue = {
 const COMMON_ENTRANCE: MomSequenceCue[] = [
   {
     sender: "SYSTEM",
-    content: "재판장이 판결을 위해 법봉을 들었습니다.",
+    content: "수사반장이 심문 기록을 확인합니다.",
     delay: 450,
   },
   {
     sender: "MOM",
-    content: "양측의 주장과 법정 기록을 모두 확인했습니다.",
+    content: "용의자의 진술과 수사 기록을 모두 확인했다.",
     delay: 800,
   },
 ];
@@ -24,22 +24,22 @@ const PLAYER_WIN_SEQUENCE: MomSequenceCue[] = [
   ...COMMON_ENTRANCE,
   {
     sender: "MOM",
-    content: "증인의 핵심 진술은 증거와 명백히 모순됩니다. 변호인의 이의를 받아들입니다!",
+    content: "자백을 확보했다. 이 사건은 종결하지.",
     delay: 950,
   },
-  { sender: "SIBLING", content: "...제가 다시 들어간 건 맞습니다.", delay: 750 },
-  { sender: "SIBLING", content: "USB에 대해서도 사실대로 말하겠습니다.", delay: 600 },
+  { sender: "SIBLING", content: "...제가 USB를 가져갔습니다.", delay: 750 },
+  { sender: "SIBLING", content: "경쟁작을 탈락시키고 싶어서 그랬습니다.", delay: 600 },
 ];
 
 const SIBLING_WIN_SEQUENCE: MomSequenceCue[] = [
   ...COMMON_ENTRANCE,
   {
     sender: "MOM",
-    content: "변호인은 증언의 모순을 입증하지 못했습니다. 이 반대신문을 종료합니다.",
+    content: "더 이상 유효한 심문을 이어갈 수 없다. 오늘 조사는 여기까지다.",
     delay: 950,
   },
-  { sender: "SIBLING", content: "제 진술은 처음부터 사실이었습니다.", delay: 650 },
-  { sender: "MOM", content: "법정에서는 정숙하십시오.", delay: 700 },
+  { sender: "SIBLING", content: "전 더 할 말 없습니다.", delay: 650 },
+  { sender: "MOM", content: "심문을 종료한다.", delay: 700 },
 ];
 
 export function getMomSequence(status: GameStatus): MomSequenceCue[] {

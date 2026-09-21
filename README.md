@@ -1,6 +1,6 @@
-# 이의 있습니다! (courtroom mystery)
+# 자백 (AI interrogation game)
 
-AI 증인을 반대신문하고 법정 기록의 증거로 모순을 밝혀내는 모바일 우선 법정 추리 게임입니다.
+수사 정보를 토대로 AI 용의자를 자유롭게 심문하고 범행 자백을 받아내는 모바일 우선 추리 게임입니다.
 
 ## 현재 상태
 
@@ -15,11 +15,11 @@ PHASE 13까지 MVP 구현과 검증이 완료되었습니다.
 - 로그인 세션 확인과 로그아웃
 - 실제 게임 소개 화면과 세션 가드
 - 새 GameSession 생성 및 브라우저 세션 저장
-- 모바일 우선 법정 심문 화면
-- 증인석 헤더, 법정 기록, 증거 카드, 심문 입력창
+- 모바일 우선 용의자 심문 화면
+- 취조실 헤더, 심문 기록, 읽기 전용 수사 정보, 심문 입력창
 - Enter 전송 및 Shift + Enter 줄바꿈 입력 UX
 - 사건별 최초 증언과 자연스러운 타이핑 딜레이
-- 증거별 반응을 제공하는 Local Mock 증인
+- 수사 정보 조합에 반응하는 Local Mock 용의자
 - 무제한 메시지 송수신과 새로고침 세션 복구
 - `/api/sibling` 서버 Route Handler와 요청 검증
 - Gemini API provider 및 structured JSON schema
@@ -30,8 +30,8 @@ PHASE 13까지 MVP 구현과 검증이 완료되었습니다.
 - 실제 AI 장애 시 대화 내용 기반 deterministic Judge fallback
 - 명시적 인정·말문 막힘·핵심 증거에 반박 불가를 기준으로 하는 종료 조건
 - 심판이 실제 패배를 판정하면 연속 승리 횟수 없이 즉시 종료하는 승패 엔진
-- 재판장 판결 시스템 메시지와 자연스러운 순차 연출
-- 승패별 판결·진술 정정 시나리오와 재판장 전용 말풍선
+- Judge AI가 계산하는 0~100 자백 가능성 게이지
+- 명시적 범행 자백을 기준으로 한 즉시 종료와 수사반장 연출
 - 시퀀스 진행 단계 저장 및 새로고침 복구
 - `/result` 승패 화면, 5개 세부 점수, 종합 등급, 결정타와 판정 이유
 - 전체 Judge 기록 기반 결과 집계와 다시 싸우기
@@ -61,10 +61,10 @@ GEMINI_JUDGE_MODEL=gemini-3.5-flash-lite
 - `/login`: 이메일 로그인과 Guest Login
 - `/signup`: MVP 계정 세션 생성
 - `/intro`: 상황 설명, 핵심 규칙, 새 게임 시작
-- `/game`: 증언 심문과 증거 제시 화면
-- `/result`: 점수, 등급, 결정적 추궁과 재판 결과
-- `/api/sibling`: 실제 AI 또는 Mock provider를 통한 증인 응답 생성
-- `/api/judge`: 실제 AI 또는 Mock provider를 통한 재판장 판정
+- `/game`: 자유 심문, 수사 정보, 자백 게이지 화면
+- `/result`: 점수, 등급, 결정적 질문과 심문 결과
+- `/api/sibling`: 실제 AI 또는 Mock provider를 통한 용의자 응답 생성
+- `/api/judge`: 실제 AI 또는 Mock provider를 통한 심리·자백 판정
 
 ## 로컬 실행
 

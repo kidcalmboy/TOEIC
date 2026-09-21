@@ -41,7 +41,7 @@ export function ChatInput({ disabled, onSend }: ChatInputProps) {
       <div className="mx-auto flex max-w-2xl items-end gap-2 rounded-[1.25rem] border border-[#dfe5e8] bg-[#f6f8f9] p-1.5 pl-4 transition focus-within:border-[#a8bac3] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#78909c]/10">
         <textarea
           ref={textAreaRef}
-          aria-label="증인을 심문하기"
+          aria-label="용의자를 심문하기"
           className="max-h-[104px] min-h-10 flex-1 resize-none bg-transparent py-2 text-[0.9rem] font-medium leading-6 text-[#26333a] outline-none placeholder:text-[#9ba7ad] disabled:cursor-not-allowed disabled:opacity-60"
           disabled={disabled}
           maxLength={500}
@@ -52,7 +52,7 @@ export function ChatInput({ disabled, onSend }: ChatInputProps) {
               send();
             }
           }}
-          placeholder={disabled ? "증언을 기다리는 중..." : "증인에게 질문하거나 모순을 지적하세요..."}
+          placeholder={disabled ? "답변을 기다리는 중..." : "용의자에게 직접 질문하세요..."}
           rows={1}
           value={value}
         />

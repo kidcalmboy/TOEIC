@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = {
   title: "로그인",
-  description: "법정 추리 게임에 로그인하거나 Guest로 바로 시작하세요.",
+  description: "AI 심문 게임에 로그인하거나 Guest로 바로 시작하세요.",
 };
 
 export default function LoginPage() {

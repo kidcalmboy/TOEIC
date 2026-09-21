@@ -6,8 +6,8 @@ type MessageBubbleProps = {
 };
 
 const senderName = {
-  SIBLING: "증인 한민수",
-  MOM: "재판장",
+  SIBLING: "용의자 한민수",
+  MOM: "수사반장",
 } as const;
 
 function formatTime(timestamp: number) {
@@ -40,7 +40,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
 
   return (
     <div className={`${styles.messageEnter} flex items-start gap-2.5`}>
-      <div className={`grid size-9 shrink-0 place-items-center rounded-[0.45rem] border text-sm font-black ${isMom ? "border-[#b89b52] bg-[#3c2920] text-[#f5d98e]" : "border-[#b96a66] bg-[#7b272c] text-white"}`}>{isMom ? "판" : "증"}</div>
+      <div className={`grid size-9 shrink-0 place-items-center rounded-[0.45rem] border text-sm font-black ${isMom ? "border-[#b89b52] bg-[#3c2920] text-[#f5d98e]" : "border-[#b96a66] bg-[#7b272c] text-white"}`}>{isMom ? "반" : "용"}</div>
       <div className="min-w-0 flex-1">
         <p className="mb-1.5 text-xs font-bold text-[#344852]">{senderName[message.sender]}</p>
         <div className="flex items-end gap-1.5">

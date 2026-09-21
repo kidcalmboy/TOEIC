@@ -66,6 +66,10 @@ export function parseJudgeVerdict(value: unknown): JudgeVerdict | null {
 
   if (
     !BATTLE_STATES.includes(verdict.battleState as (typeof BATTLE_STATES)[number]) ||
+    typeof verdict.confessionLevel !== "number" ||
+    !Number.isInteger(verdict.confessionLevel) ||
+    verdict.confessionLevel < 0 ||
+    verdict.confessionLevel > 100 ||
     !isJudgeScore(verdict.playerScore) ||
     !isJudgeScore(verdict.siblingScore) ||
     typeof verdict.reason !== "string" ||
@@ -83,6 +87,7 @@ export function parseJudgeVerdict(value: unknown): JudgeVerdict | null {
 
   return {
     battleState: verdict.battleState as JudgeVerdict["battleState"],
+    confessionLevel: verdict.confessionLevel,
     playerScore: verdict.playerScore,
     siblingScore: verdict.siblingScore,
     reason: verdict.reason.trim(),
@@ -113,6 +118,7 @@ export const judgeVerdictJsonSchema = {
   type: "object",
   properties: {
     battleState: { type: "string", enum: BATTLE_STATES },
+    confessionLevel: { type: "integer", minimum: 0, maximum: 100 },
     playerScore: scoreJsonSchema,
     siblingScore: scoreJsonSchema,
     reason: { type: "string", minLength: 1, maxLength: 240 },
@@ -120,6 +126,7 @@ export const judgeVerdictJsonSchema = {
   },
   required: [
     "battleState",
+    "confessionLevel",
     "playerScore",
     "siblingScore",
     "reason",

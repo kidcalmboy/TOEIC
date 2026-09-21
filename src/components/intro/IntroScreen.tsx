@@ -8,9 +8,9 @@ import type { AuthSession } from "@/types/auth";
 import { COURT_CASE } from "@/lib/game/case";
 
 const rules = [
-  { icon: "§", title: "증언 심문", detail: "자유롭게 질문하세요" },
-  { icon: "▣", title: "증거 제시", detail: "기록과 증언을 대조하세요" },
-  { icon: "!", title: "모순 지적", detail: "결정적 허점을 밝혀내세요" },
+  { icon: "?", title: "자유 심문", detail: "정해진 선택지 없이 직접 질문하세요" },
+  { icon: "▣", title: "수사 정보", detail: "정보는 자동 제출되지 않습니다" },
+  { icon: "%", title: "자백 게이지", detail: "용의자의 심리 변화를 읽으세요" },
 ];
 
 export function IntroScreen() {
@@ -63,10 +63,10 @@ export function IntroScreen() {
 
           <header className="relative flex items-center justify-between border-b border-[#e5ebee] px-6 py-5 sm:px-9">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-[#8f2228] font-black text-white">法</span>
+              <span className="flex size-10 items-center justify-center rounded-lg bg-[#8f2228] font-black text-white">白</span>
               <div>
-                <p className="text-sm font-black tracking-[-0.02em] text-[#26343c]">이의 있습니다!</p>
-                <p className="text-[0.68rem] font-bold tracking-[0.14em] text-[#81919a]">COURTROOM MYSTERY</p>
+                <p className="text-sm font-black tracking-[-0.02em] text-[#26343c]">자백</p>
+                <p className="text-[0.68rem] font-bold tracking-[0.14em] text-[#81919a]">INTERROGATION GAME</p>
               </div>
             </div>
 
@@ -80,14 +80,14 @@ export function IntroScreen() {
               <p className="text-xs font-black tracking-[0.2em] text-[#8f2228]">{COURT_CASE.episode}</p>
               <h1 className="mt-4 text-4xl font-black leading-[1.13] tracking-[-0.06em] text-[#202a30] sm:text-5xl">
                 {COURT_CASE.title}
-                <br />증언의 틈을 찾아라.
+                <br />진실을 말하게 하라.
               </h1>
 
               <p className="mt-6 max-w-lg text-[0.95rem] font-medium leading-7 text-[#5f717b] sm:text-base">
                 {COURT_CASE.summary}
               </p>
               <p className="mt-3 text-[0.95rem] font-extrabold text-[#354852] sm:text-base">
-                증거를 제시하고 거짓 증언의 모순을 밝혀내세요.
+                수사 정보를 조합해 진술을 흔들고 자백을 받아내세요.
               </p>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-3 lg:max-w-2xl">
@@ -101,7 +101,7 @@ export function IntroScreen() {
               </div>
 
               <button className="intro-start-button mt-8" disabled={isStarting} onClick={handleStart} type="button">
-                <span>{isStarting ? "법정 입장 중..." : "재판 시작"}</span>
+                <span>{isStarting ? "취조실 준비 중..." : "심문 시작"}</span>
                 <span aria-hidden>→</span>
               </button>
             </div>
@@ -109,12 +109,12 @@ export function IntroScreen() {
             <div className="relative hidden min-h-[570px] items-center justify-center overflow-hidden bg-[#31221d] p-10 lg:flex">
               <div aria-hidden className="intro-phone-orb" />
               <div className="relative w-full max-w-[340px] rounded-xl border-4 border-[#b99c58] bg-[#e8dcc1] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.35)]">
-                <p className="mb-5 text-center text-xs font-black tracking-[0.18em] text-[#6c512c]">WITNESS TESTIMONY</p>
+                <p className="mb-5 text-center text-xs font-black tracking-[0.18em] text-[#6c512c]">SUSPECT STATEMENT</p>
                 <div className="space-y-3">
                   <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">저는 밤 8시 전에 미디어실을 떠났습니다.</div>
                   <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">그 뒤로는 절대 다시 들어가지 않았어요.</div>
-                  <div className="rounded-lg bg-[#8f2228] px-4 py-3 text-center text-lg font-black tracking-[0.06em] text-white shadow-lg">이의 있습니다!</div>
-                  <div className="rounded-lg border-2 border-[#ad8439] bg-white px-4 py-3 text-sm font-bold leading-5 text-[#392d1d]">▣ 출입 카드 기록 · 20:42</div>
+                  <div className="rounded-lg bg-[#8f2228] px-4 py-3 text-sm font-black leading-6 text-white shadow-lg">8시 42분 출입 기록은 어떻게 설명하시죠?</div>
+                  <div className="rounded-lg border-2 border-[#ad8439] bg-white px-4 py-3 text-sm font-bold leading-5 text-[#392d1d]">자백 가능성 <span className="float-right text-[#8f2228]">64%</span></div>
                 </div>
                 <div className="mt-7 text-center text-xs font-black text-[#755a30]">진실은 기록 속에 있다.</div>
               </div>

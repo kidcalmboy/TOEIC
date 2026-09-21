@@ -3,10 +3,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "이의 있습니다!",
-    template: "%s | 이의 있습니다!",
+    default: "자백",
+    template: "%s | 자백",
   },
-  description: "증언과 증거의 모순을 밝혀내는 AI 법정 추리 게임",
+  description: "수사 정보로 AI 용의자를 심문해 자백을 받아내는 추리 게임",
 };
 
 export const viewport: Viewport = {

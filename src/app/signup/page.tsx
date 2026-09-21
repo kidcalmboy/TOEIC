@@ -4,7 +4,7 @@ import { SignupForm } from "@/components/auth/SignupForm";
 
 export const metadata: Metadata = {
   title: "회원가입",
-  description: "법정 추리 게임의 변호인 세션을 만드세요.",
+  description: "AI 심문 게임의 수사관 세션을 만드세요.",
 };
 
 export default function SignupPage() {
