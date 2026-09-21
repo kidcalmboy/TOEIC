@@ -1,22 +1,22 @@
 .stage {
   min-height: 100dvh;
   background:
-    radial-gradient(circle at 15% 85%, rgb(255 218 92 / 18%), transparent 24rem),
-    radial-gradient(circle at 88% 12%, rgb(112 151 171 / 18%), transparent 28rem),
-    #e8f0f3;
+    radial-gradient(circle at 15% 85%, rgb(185 145 70 / 18%), transparent 24rem),
+    radial-gradient(circle at 88% 12%, rgb(111 42 39 / 22%), transparent 28rem),
+    #211713;
 }
 
 .messenger {
   height: 100dvh;
-  background: #b8c9d4;
+  background: #d8c7a5;
 }
 
 .chatBackground {
-  background-color: #b8c9d4;
+  background-color: #d8c7a5;
   background-image:
-    radial-gradient(circle at 18% 22%, rgb(255 255 255 / 8%) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 78% 72%, rgb(61 82 94 / 5%) 0 1px, transparent 1.5px);
-  background-size: 34px 34px, 42px 42px;
+    linear-gradient(rgb(255 255 255 / 10%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(82 54 34 / 5%) 1px, transparent 1px);
+  background-size: 28px 28px;
   scrollbar-width: thin;
   scrollbar-color: rgb(80 101 113 / 25%) transparent;
 }

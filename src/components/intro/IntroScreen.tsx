@@ -5,11 +5,12 @@ import { useEffect, useState } from "react";
 import { clearAuthSession, readAuthSession } from "@/lib/auth/auth";
 import { clearGameSession, startNewGameSession } from "@/lib/game/session";
 import type { AuthSession } from "@/types/auth";
+import { COURT_CASE } from "@/lib/game/case";
 
 const rules = [
-  { icon: "✦", title: "자유롭게 받아치기", detail: "정해진 선택지는 없어요" },
-  { icon: "∞", title: "턴 제한 없음", detail: "한쪽이 말릴 때까지 계속" },
-  { icon: "!", title: "엄마의 최종 판정", detail: "승패가 정해지면 게임 종료" },
+  { icon: "§", title: "증언 심문", detail: "자유롭게 질문하세요" },
+  { icon: "▣", title: "증거 제시", detail: "기록과 증언을 대조하세요" },
+  { icon: "!", title: "모순 지적", detail: "결정적 허점을 밝혀내세요" },
 ];
 
 export function IntroScreen() {
@@ -62,10 +63,10 @@ export function IntroScreen() {
 
           <header className="relative flex items-center justify-between border-b border-[#e5ebee] px-6 py-5 sm:px-9">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-[#ffda5c] font-black text-[#252a2d]">동</span>
+              <span className="flex size-10 items-center justify-center rounded-lg bg-[#8f2228] font-black text-white">法</span>
               <div>
-                <p className="text-sm font-black tracking-[-0.02em] text-[#26343c]">동생참교육</p>
-                <p className="text-[0.68rem] font-bold tracking-[0.14em] text-[#81919a]">SIBLING BATTLE</p>
+                <p className="text-sm font-black tracking-[-0.02em] text-[#26343c]">이의 있습니다!</p>
+                <p className="text-[0.68rem] font-bold tracking-[0.14em] text-[#81919a]">COURTROOM MYSTERY</p>
               </div>
             </div>
 
@@ -76,18 +77,17 @@ export function IntroScreen() {
 
           <div className="relative grid lg:grid-cols-[1fr_0.82fr]">
             <div className="px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-              <p className="text-xs font-black tracking-[0.2em] text-[#768b96]">EPISODE 01</p>
+              <p className="text-xs font-black tracking-[0.2em] text-[#8f2228]">{COURT_CASE.episode}</p>
               <h1 className="mt-4 text-4xl font-black leading-[1.13] tracking-[-0.06em] text-[#202a30] sm:text-5xl">
-                평화로운 어느 날,
-                <br />동생이 또 시작했다.
+                {COURT_CASE.title}
+                <br />증언의 틈을 찾아라.
               </h1>
 
               <p className="mt-6 max-w-lg text-[0.95rem] font-medium leading-7 text-[#5f717b] sm:text-base">
-                이번에도 참고 넘어갈 것인가,
-                <br />아니면 끝까지 받아칠 것인가?
+                {COURT_CASE.summary}
               </p>
               <p className="mt-3 text-[0.95rem] font-extrabold text-[#354852] sm:text-base">
-                말싸움에서 밀리는 순간 엄마가 나타난다.
+                증거를 제시하고 거짓 증언의 모순을 밝혀내세요.
               </p>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-3 lg:max-w-2xl">
@@ -101,23 +101,22 @@ export function IntroScreen() {
               </div>
 
               <button className="intro-start-button mt-8" disabled={isStarting} onClick={handleStart} type="button">
-                <span>{isStarting ? "채팅방 여는 중..." : "게임 시작"}</span>
+                <span>{isStarting ? "법정 입장 중..." : "재판 시작"}</span>
                 <span aria-hidden>→</span>
               </button>
             </div>
 
-            <div className="relative hidden min-h-[570px] items-center justify-center overflow-hidden bg-[#b6c8d3] p-10 lg:flex">
+            <div className="relative hidden min-h-[570px] items-center justify-center overflow-hidden bg-[#31221d] p-10 lg:flex">
               <div aria-hidden className="intro-phone-orb" />
-              <div className="relative w-full max-w-[320px] rounded-[2rem] border-[7px] border-[#27343b] bg-[#afc1cc] p-4 shadow-[0_28px_60px_rgba(34,48,56,0.25)]">
-                <div className="mx-auto mb-5 h-1.5 w-16 rounded-full bg-[#27343b]" />
-                <p className="mb-5 text-center text-xs font-black text-[#344750]">동생 · 온라인</p>
+              <div className="relative w-full max-w-[340px] rounded-xl border-4 border-[#b99c58] bg-[#e8dcc1] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.35)]">
+                <p className="mb-5 text-center text-xs font-black tracking-[0.18em] text-[#6c512c]">WITNESS TESTIMONY</p>
                 <div className="space-y-3">
-                  <div className="mr-10 rounded-2xl rounded-tl-md bg-white px-4 py-3 text-sm font-semibold leading-5 text-[#29363d] shadow-sm">형 오늘 왜 이렇게 일찍 일어남?</div>
-                  <div className="mr-20 rounded-2xl rounded-tl-md bg-white px-4 py-3 text-sm font-semibold leading-5 text-[#29363d] shadow-sm">해 서쪽에서 뜸? ㅋㅋ</div>
-                  <div className="ml-12 rounded-2xl rounded-tr-md bg-[#ffda5c] px-4 py-3 text-sm font-semibold leading-5 text-[#252a2d] shadow-sm">네가 일어난 시간 보고 다시 잔 거야</div>
-                  <div className="mr-16 rounded-2xl rounded-tl-md bg-white px-4 py-3 text-sm font-semibold leading-5 text-[#29363d] shadow-sm">뭔 소리야 ㅋㅋ 긁힘?</div>
+                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">저는 밤 8시 전에 미디어실을 떠났습니다.</div>
+                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">그 뒤로는 절대 다시 들어가지 않았어요.</div>
+                  <div className="rounded-lg bg-[#8f2228] px-4 py-3 text-center text-lg font-black tracking-[0.06em] text-white shadow-lg">이의 있습니다!</div>
+                  <div className="rounded-lg border-2 border-[#ad8439] bg-white px-4 py-3 text-sm font-bold leading-5 text-[#392d1d]">▣ 출입 카드 기록 · 20:42</div>
                 </div>
-                <div className="mt-8 flex items-center rounded-xl bg-white/85 px-3 py-2.5 text-[0.68rem] font-medium text-[#89969c]">동생에게 받아치기...</div>
+                <div className="mt-7 text-center text-xs font-black text-[#755a30]">진실은 기록 속에 있다.</div>
               </div>
             </div>
           </div>

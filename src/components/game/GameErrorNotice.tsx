@@ -8,7 +8,7 @@ export function GameErrorNotice({ message, onRetry }: GameErrorNoticeProps) {
     <div className="shrink-0 border-t border-[#e6d4aa] bg-[#fff8e8] px-4 py-3" role="alert">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-extrabold text-[#594b2a]">동생이 잠깐 말문이 막혔어요.</p>
+          <p className="text-sm font-extrabold text-[#594b2a]">법정 기록을 잠시 불러오지 못했습니다.</p>
           <p className="mt-0.5 text-xs font-medium text-[#84734b]">{message}</p>
         </div>
         <button

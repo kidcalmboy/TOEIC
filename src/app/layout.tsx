@@ -3,16 +3,16 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "동생참교육",
-    template: "%s | 동생참교육",
+    default: "이의 있습니다!",
+    template: "%s | 이의 있습니다!",
   },
-  description: "킹받는 AI 동생과 끝까지 받아치는 웹 기반 말싸움 게임",
+  description: "증언과 증거의 모순을 밝혀내는 AI 법정 추리 게임",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#dce8ee",
+  themeColor: "#2c1d17",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

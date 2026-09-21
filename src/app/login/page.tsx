@@ -4,12 +4,12 @@ import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = {
   title: "로그인",
-  description: "동생참교육에 로그인하거나 Guest로 바로 시작하세요.",
+  description: "법정 추리 게임에 로그인하거나 Guest로 바로 시작하세요.",
 };
 
 export default function LoginPage() {
   return (
-    <AuthShell description="로그인하고 오늘의 말싸움을 시작하세요." eyebrow="WELCOME BACK" footerHref="/signup" footerLabel="처음 오셨나요?" footerLinkLabel="회원가입" title="다시 왔네?">
+    <AuthShell description="로그인하고 오늘의 사건을 맡아보세요." eyebrow="COUNSEL LOGIN" footerHref="/signup" footerLabel="처음 오셨나요?" footerLinkLabel="회원가입" title="변호인 등록">
       <LoginForm />
     </AuthShell>
   );

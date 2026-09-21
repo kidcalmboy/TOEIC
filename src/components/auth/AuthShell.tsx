@@ -29,42 +29,42 @@ export function AuthShell({
             <div aria-hidden className="auth-orb auth-orb-two" />
 
             <div className="relative flex items-center gap-3">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-[#ffda5c] text-xl font-black text-[#252a2d]">
-                동
+              <span className="flex size-12 items-center justify-center rounded-lg bg-[#8f2228] text-xl font-black text-white">
+                法
               </span>
               <div>
                 <p className="text-xs font-black tracking-[0.2em] text-[#536873]">
-                  SIBLING BATTLE
+                  COURTROOM MYSTERY
                 </p>
                 <p className="mt-0.5 text-sm font-bold text-[#26343c]">
-                  동생참교육
+                  이의 있습니다!
                 </p>
               </div>
             </div>
 
             <div className="relative">
               <div className="mb-3 w-fit rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm font-semibold text-[#28353d] shadow-sm">
-                또 게임함? 공부한다며 ㅋㅋ
+                저는 밤 8시 전에 떠났습니다.
               </div>
               <div className="ml-auto w-fit rounded-2xl rounded-br-md bg-[#ffda5c] px-4 py-3 text-sm font-semibold text-[#252a2d] shadow-sm">
-                너는 공부 안 하는데 게임도 못하잖아
+                이 출입 기록은 어떻게 설명하시죠?
               </div>
               <p className="mt-8 max-w-sm text-4xl font-black leading-[1.18] tracking-[-0.055em] text-[#23323a]">
-                오늘도 동생이
+                증언은 흔들려도
                 <br />
-                먼저 시비를 걸었다.
+                기록은 거짓말하지 않는다.
               </p>
               <p className="mt-4 text-sm font-medium leading-6 text-[#536a76]">
-                정해진 답은 없습니다.
-                <br />끝까지 센스 있게 받아치세요.
+                증언을 듣고 증거를 대조하세요.
+                <br />결정적인 모순을 찾아내십시오.
               </p>
             </div>
           </div>
 
           <div className="flex min-h-[650px] min-w-0 flex-col justify-center px-6 py-10 sm:px-12 lg:px-16">
             <div className="mb-9 md:hidden">
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-[#ffda5c] text-lg font-black text-[#252a2d]">
-                동
+              <span className="flex size-11 items-center justify-center rounded-lg bg-[#8f2228] text-lg font-black text-white">
+                法
               </span>
             </div>
 

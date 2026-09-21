@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #dce8ee;
+  --background: #2c1d17;
   --foreground: #20282e;
   color-scheme: light;
 }
@@ -24,7 +24,7 @@ html {
 body {
   margin: 0;
   background:
-    linear-gradient(145deg, #eaf2f5 0%, #d6e4eb 52%, #c8d8e1 100%);
+    linear-gradient(145deg, #efe5d0 0%, #d8c7a5 52%, #b89c72 100%);
   color: var(--foreground);
   font-family: var(--font-sans);
 }

@@ -4,7 +4,7 @@ import type { Message, MessageSender } from "@/types/message";
 
 const MOCK_WIN_SIGNAL_MARGIN = 14;
 
-const CONCESSION_PATTERN = /^(?:아[ ,]?|그래[ ,]?|응[ ,]?|어[ ,]?)*(?:그건\s*)?(?:인정|내가\s*(?:틀렸|잘못)|할\s*말\s*없|반박\s*못|졌(?:다|어)?)/;
+const CONCESSION_PATTERN = /(?:인정|제가\s*다시\s*들어간\s*건\s*맞|진술을\s*정정|제가\s*(?:틀렸|잘못)|할\s*말\s*없|반박\s*못)/;
 
 function clamp(value: number, min = 0, max = 100) {
   return Math.max(min, Math.min(max, Math.round(value)));
@@ -86,14 +86,14 @@ export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict
         : "CONTINUE";
 
   const reason = siblingConceded
-    ? "동생이 더 이상 반박하지 못하고 형의 주장을 인정했다."
+    ? "결정적 증거로 증언의 모순이 드러났고 증인이 진술을 정정했다."
     : playerConceded
-      ? "형이 더 이상 반박하지 못하고 동생의 주장을 인정했다."
+      ? "변호인이 더 이상 유효한 반박을 이어가지 못했다."
       : Math.abs(difference) < MOCK_WIN_SIGNAL_MARGIN
       ? "양쪽 모두 직전 주장에 대응해 아직 흐름이 팽팽하다."
       : difference > 0
-        ? "형이 직전 공격을 더 직접적으로 받아치며 흐름을 가져왔다."
-        : "동생이 형의 논점을 더 직접적으로 되받아쳐 흐름을 가져왔다.";
+        ? "변호인이 증언의 허점을 직접적으로 추궁했다."
+        : "증인이 변호인의 추궁에 일관되게 답변했다.";
 
   return {
     battleState,

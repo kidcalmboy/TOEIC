@@ -3,7 +3,7 @@ import { IntroScreen } from "@/components/intro/IntroScreen";
 
 export const metadata: Metadata = {
   title: "게임 소개",
-  description: "동생이 또 시비를 걸기 시작했습니다. 끝까지 받아칠 준비를 하세요.",
+  description: "증언을 심문하고 법정 기록에서 결정적인 모순을 찾으세요.",
 };
 
 export default function IntroPage() {

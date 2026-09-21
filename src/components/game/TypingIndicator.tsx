@@ -6,12 +6,12 @@ type TypingIndicatorProps = {
 
 export function TypingIndicator({ sender = "SIBLING" }: TypingIndicatorProps) {
   const isMom = sender === "MOM";
-  const name = isMom ? "엄마" : "동생";
-  const subject = isMom ? "엄마가" : "동생이";
+  const name = isMom ? "재판장" : "증인 한민수";
+  const subject = isMom ? "재판장이" : "증인이";
 
   return (
     <div className="flex items-start gap-2.5" role="status" aria-label={`${subject} 입력 중`}>
-      <div className={`grid size-9 shrink-0 place-items-center rounded-[0.8rem] text-sm font-black ${isMom ? "bg-[#f1d9d4] text-[#754b44]" : "bg-[#dbe9f0] text-[#3d5866]"}`}>{isMom ? "엄" : "동"}</div>
+      <div className={`grid size-9 shrink-0 place-items-center rounded-[0.45rem] border text-sm font-black ${isMom ? "border-[#b89b52] bg-[#3c2920] text-[#f5d98e]" : "border-[#b96a66] bg-[#7b272c] text-white"}`}>{isMom ? "판" : "증"}</div>
       <div>
         <p className="mb-1.5 text-xs font-bold text-[#344852]">{name}</p>
         <div className={`flex w-fit items-center gap-1 rounded-2xl rounded-tl-[0.35rem] px-4 py-3.5 shadow-[0_1px_1px_rgba(45,58,65,0.08)] ${isMom ? "bg-[#fff4ef]" : "bg-white"}`}>

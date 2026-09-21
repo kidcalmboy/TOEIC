@@ -18,11 +18,11 @@ type SiblingProvider = {
 };
 
 const mockProvider: SiblingProvider = {
-  async generate({ gameId, messages }) {
+  async generate({ messages }) {
     return {
       messages:
         messages.length === 0
-          ? [...createMockOpening(gameId)]
+          ? [...createMockOpening()]
           : createMockSiblingReply(messages),
     };
   },
