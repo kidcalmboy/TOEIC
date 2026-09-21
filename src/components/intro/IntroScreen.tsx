@@ -111,9 +111,9 @@ export function IntroScreen() {
               <div className="relative w-full max-w-[340px] rounded-xl border-4 border-[#b99c58] bg-[#e8dcc1] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.35)]">
                 <p className="mb-5 text-center text-xs font-black tracking-[0.18em] text-[#6c512c]">SUSPECT STATEMENT</p>
                 <div className="space-y-3">
-                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">저는 밤 8시 전에 미디어실을 떠났습니다.</div>
-                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">그 뒤로는 절대 다시 들어가지 않았어요.</div>
-                  <div className="rounded-lg bg-[#8f2228] px-4 py-3 text-sm font-black leading-6 text-white shadow-lg">왜 ‘다시 들어갔다’는 말을 먼저 꺼냈죠?</div>
+                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">밤 9시에 회사를 나왔습니다.</div>
+                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">마이클은 그때 살아 있었어요.</div>
+                  <div className="rounded-lg bg-[#8f2228] px-4 py-3 text-sm font-black leading-6 text-white shadow-lg">왜 시간을 그렇게 정확히 기억하죠?</div>
                   <div className="rounded-lg border-2 border-[#ad8439] bg-white px-4 py-3 text-sm font-bold leading-5 text-[#392d1d]">그가 입술을 깨물며 시선을 피한다.</div>
                 </div>
                 <div className="mt-7 text-center text-xs font-black text-[#755a30]">진실은 말 사이에 숨어 있다.</div>

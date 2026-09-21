@@ -66,6 +66,25 @@
 }
 .behaviorCaption span { display: block; margin-bottom: 0.25rem; color: #a58a55; font-size: 0.52rem; font-style: normal; font-weight: 900; letter-spacing: 0.22em; }
 
+.caseMemo {
+  position: absolute;
+  z-index: 2;
+  top: 30%;
+  right: clamp(1rem, 5vw, 5rem);
+  width: min(18rem, 44vw);
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: rgb(7 9 8 / 72%);
+  padding: 0.8rem 0.9rem;
+  box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 28%);
+  backdrop-filter: blur(7px);
+  color: rgb(231 229 220 / 78%);
+}
+.caseMemo > p { margin-bottom: 0.55rem; color: #a58a55; font-size: 0.54rem; font-weight: 900; letter-spacing: 0.22em; }
+.caseMemo dl { display: grid; gap: 0.4rem; }
+.caseMemo dl div { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.45rem; font-size: 0.61rem; line-height: 1.45; }
+.caseMemo dt { color: rgb(255 255 255 / 35%); }
+.caseMemo dd { color: rgb(242 240 232 / 74%); }
+
 .dialogueWrap { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; padding: 0 1rem 1.1rem; }
 .thinkingCaption { margin: 0 auto 0.55rem; width: fit-content; color: rgb(238 236 226 / 58%); font-size: 0.7rem; font-style: italic; text-shadow: 0 2px 10px black; }
 .thinkingCaption span { letter-spacing: 0.2em; animation: dialogue-blink 900ms steps(2) infinite; }
@@ -167,6 +186,12 @@
 @media (max-aspect-ratio: 4 / 5) {
   .interrogationScene { background-position: 54% center; }
   .behaviorCaption { top: 15%; }
+  .caseMemo { top: 26%; }
+}
+
+@media (max-width: 540px) {
+  .caseMemo { top: 25%; width: 12.5rem; padding: 0.65rem; }
+  .caseMemo dl div { grid-template-columns: 3.6rem 1fr; font-size: 0.55rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -44,10 +44,10 @@ export function AuthShell({
 
             <div className="relative">
               <div className="mb-3 w-fit rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm font-semibold text-[#28353d] shadow-sm">
-                저는 밤 8시 전에 떠났습니다.
+                밤 9시에 회사를 나왔습니다.
               </div>
               <div className="ml-auto w-fit rounded-2xl rounded-br-md bg-[#ffda5c] px-4 py-3 text-sm font-semibold text-[#252a2d] shadow-sm">
-                이 출입 기록은 어떻게 설명하시죠?
+                마이클과 마지막으로 나눈 말은 뭐였죠?
               </div>
               <p className="mt-8 max-w-sm text-4xl font-black leading-[1.18] tracking-[-0.055em] text-[#23323a]">
                 증언은 흔들려도

@@ -6,7 +6,7 @@ type MessageBubbleProps = {
 };
 
 const senderName = {
-  SIBLING: "용의자 한민수",
+  SIBLING: "용의자 제임스 밀러",
   MOM: "수사반장",
 } as const;
 

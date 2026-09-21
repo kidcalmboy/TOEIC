@@ -2,7 +2,7 @@ import type { JudgeRequest } from "@/lib/ai/judge-schemas";
 import type { JudgeScore, JudgeVerdict } from "@/types/judge";
 import type { Message, MessageSender } from "@/types/message";
 
-const CONFESSION_PATTERN = /(?:제가|내가).*(?:usb).*(?:가져갔|훔쳤|숨겼)|(?:usb).*(?:제가|내가).*(?:가져갔|훔쳤|숨겼)|제가\s*범인/;
+const CONFESSION_PATTERN = /(?:제가|내가).*(?:마이클).*(?:죽였|때렸|내리쳤)|(?:마이클).*(?:제가|내가).*(?:죽였|때렸|내리쳤)|제가\s*범인/;
 const GIVE_UP_PATTERN = /(?:심문|수사).*(?:포기|그만)|더\s*이상\s*못하겠/;
 
 function clamp(value: number, min = 0, max = 100) {
@@ -65,7 +65,7 @@ export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict
   const siblingText = normalize(siblingMessages.map((message) => message.content).join(" "));
   const confessed = CONFESSION_PATTERN.test(siblingText);
   const gaveUp = GIVE_UP_PATTERN.test(normalize(playerMessages.at(-1)?.content ?? ""));
-  const evidenceCount = ["출입 카드", "단체 채팅", "카페 영수증"].filter((term) =>
+  const evidenceCount = ["9시 26분", "마이클", "횡령", "손전등"].filter((term) =>
     playerText.includes(term),
   ).length;
   const rapportSignals = ["이해", "솔직", "힘들", "억울", "당신 입장", "기회"].filter((term) =>
@@ -74,7 +74,7 @@ export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict
   const hostileSignals = ["닥쳐", "거짓말쟁이", "범인 확실", "감옥", "협박"].filter((term) =>
     playerText.includes(term),
   ).length;
-  const motiveSignals = ["경쟁", "질투", "열등감", "인정", "탈락"].filter((term) =>
+  const motiveSignals = ["배신", "분노", "폭로", "두려", "실수"].filter((term) =>
     playerText.includes(term),
   ).length;
   const rapportLevel = clamp(18 + rapportSignals * 18 - hostileSignals * 20, 0, 90);
@@ -88,11 +88,11 @@ export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict
   const battleState = confessed ? "PLAYER_WIN" : gaveUp ? "SIBLING_WIN" : "CONTINUE";
 
   const reason = confessed
-    ? "용의자가 USB를 가져간 사실을 명확하게 자백했다."
+    ? "용의자가 마이클을 죽게 한 사실을 명확하게 자백했다."
     : gaveUp
       ? "수사관이 심문을 포기했다."
       : evidenceCount > 0
-        ? "증거를 근거로 한 추궁이 용의자의 진술을 흔들고 있다."
+        ? "용의자의 진술에서 얻은 단서를 연결한 질문이 심리를 흔들고 있다."
         : "아직 자백을 이끌어낼 결정적인 심리 압박이 부족하다.";
 
   return {

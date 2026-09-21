@@ -32,6 +32,7 @@ function createGeminiProvider(apiKey: string): JudgeProvider {
           "gemini-3.5-flash-lite",
         contents: buildJudgeInput(request.turnCount, request.messages),
         config: {
+          abortSignal: AbortSignal.timeout(6_000),
           systemInstruction: JUDGE_SYSTEM_PROMPT,
           maxOutputTokens: 600,
           responseMimeType: "application/json",

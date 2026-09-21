@@ -10,11 +10,13 @@ export async function requestSiblingMessages(
   params: RequestSiblingMessagesParams,
   signal?: AbortSignal,
 ) {
+  const timeoutSignal = AbortSignal.timeout(8_000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
   const response = await fetch("/api/sibling", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(params),
-    signal,
+    signal: requestSignal,
   });
   if (!response.ok) throw new Error(`Sibling API returned ${response.status}`);
 

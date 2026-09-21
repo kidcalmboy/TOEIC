@@ -27,8 +27,8 @@ const PLAYER_WIN_SEQUENCE: MomSequenceCue[] = [
     content: "자백을 확보했다. 이 사건은 종결하지.",
     delay: 950,
   },
-  { sender: "SIBLING", content: "...제가 USB를 가져갔습니다.", delay: 750 },
-  { sender: "SIBLING", content: "경쟁작을 탈락시키고 싶어서 그랬습니다.", delay: 600 },
+  { sender: "SIBLING", content: "...제가 마이클을 죽였습니다.", delay: 750 },
+  { sender: "SIBLING", content: "폭로하겠다는 말을 듣고 순간적으로 손전등을 휘둘렀습니다.", delay: 600 },
 ];
 
 const SIBLING_WIN_SEQUENCE: MomSequenceCue[] = [

@@ -16,7 +16,7 @@ export function ChatHeader({ onBack }: ChatHeaderProps) {
           용
         </div>
         <div className="min-w-0">
-          <h1 className="truncate text-[0.95rem] font-extrabold tracking-[-0.02em] text-white">용의자 한민수 · 심문 중</h1>
+          <h1 className="truncate text-[0.95rem] font-extrabold tracking-[-0.02em] text-white">용의자 제임스 밀러 · 심문 중</h1>
           <p className="mt-0.5 text-[0.68rem] font-semibold text-[#e5c77b]">특별수사팀 취조실 3</p>
         </div>
       </div>

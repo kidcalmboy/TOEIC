@@ -6,7 +6,7 @@ import { ChatInput } from "@/components/game/ChatInput";
 import { InterrogationScene } from "@/components/game/InterrogationScene";
 import { GameErrorNotice } from "@/components/game/GameErrorNotice";
 import styles from "./game.module.css";
-import { mockTypingDelay } from "@/lib/ai/mock-sibling";
+import { createMockOpening, createMockSiblingReply, mockTypingDelay } from "@/lib/ai/mock-sibling";
 import { requestJudgeVerdict } from "@/lib/ai/judge-client";
 import { requestSiblingMessages } from "@/lib/ai/sibling-client";
 import { readAuthSession } from "@/lib/auth/auth";
@@ -79,8 +79,10 @@ export function GameScreen() {
       } catch (error) {
         if (controller.signal.aborted || cancelled) return;
         console.error("Sibling request failed", error);
-        setGameError("연결을 확인한 뒤 같은 단계부터 다시 시도할 수 있습니다.");
-        return;
+        setGameError("AI 응답이 지연되어 로컬 응답으로 심문을 이어갑니다.");
+        contents = expectedPhase === "OPENING_TYPING"
+          ? [...createMockOpening()]
+          : createMockSiblingReply(current.messages);
       }
       if (cancelled) return;
 

@@ -29,11 +29,11 @@ export function InterrogationScene({ messages, phase, analysis, onBack }: Interr
   const content = latestMessage?.content ?? "";
 
   const speaker = useMemo(() => {
-    if (!latestMessage) return "한민수";
+    if (!latestMessage) return "제임스 밀러";
     if (latestMessage.sender === "PLAYER") return "수사관 · 나";
     if (latestMessage.sender === "MOM") return "수사반장";
     if (latestMessage.sender === "SYSTEM") return "상황";
-    return "용의자 · 한민수";
+    return "용의자 · 제임스 밀러";
   }, [latestMessage]);
 
   return (
@@ -43,7 +43,7 @@ export function InterrogationScene({ messages, phase, analysis, onBack }: Interr
         <button className={styles.sceneBack} onClick={onBack} type="button" aria-label="사건 파일로 돌아가기">←</button>
         <div>
           <p>CASE 01 · INTERROGATION</p>
-          <h1>용의자 한민수</h1>
+          <h1>용의자 제임스 밀러</h1>
         </div>
         <span className={styles.recording}><i /> REC</span>
       </header>
@@ -53,9 +53,19 @@ export function InterrogationScene({ messages, phase, analysis, onBack }: Interr
         {phase === "JUDGING" ? "그의 표정을 살피는 중이다..." : behavior(analysis)}
       </div>
 
+      <aside className={styles.caseMemo} aria-label="사건 메모">
+        <p>CASE MEMO</p>
+        <dl>
+          <div><dt>피해자</dt><dd>마이클 해리스, 34세</dd></div>
+          <div><dt>발견 장소</dt><dd>노스브리지 레코드사 지하 기록보관소</dd></div>
+          <div><dt>사망 추정</dt><dd>11월 17일 21:20–21:50</dd></div>
+          <div><dt>제임스의 주장</dt><dd>21:00 퇴근 후 돌아오지 않았다</dd></div>
+        </dl>
+      </aside>
+
       <div className={styles.dialogueWrap}>
         {isSuspectThinking ? (
-          <div className={styles.thinkingCaption}>한민수가 대답을 고르고 있다<span>...</span></div>
+          <div className={styles.thinkingCaption}>제임스가 대답을 고르고 있다<span>...</span></div>
         ) : null}
         <div className={styles.gameDialogue} aria-live="polite">
           <div className={styles.speakerLabel}>{speaker}</div>

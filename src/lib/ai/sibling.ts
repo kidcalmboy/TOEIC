@@ -38,6 +38,7 @@ function createGeminiProvider(apiKey: string): SiblingProvider {
           process.env.GEMINI_SIBLING_MODEL || "gemini-3.5-flash-lite",
         contents: buildSiblingInput(request.messages),
         config: {
+          abortSignal: AbortSignal.timeout(6_000),
           systemInstruction: SIBLING_SYSTEM_PROMPT,
           maxOutputTokens: 180,
           responseMimeType: "application/json",
