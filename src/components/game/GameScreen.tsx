@@ -287,6 +287,7 @@ export function GameScreen() {
       ? nextMomCue.sender
       : undefined;
   const confessionLevel = gameSession.judgeHistory.at(-1)?.confessionLevel ?? 8;
+  const latestAnalysis = gameSession.judgeHistory.at(-1);
 
   return (
     <main className={`${styles.stage} flex items-center justify-center`}>
@@ -300,7 +301,13 @@ export function GameScreen() {
         {gameError ? (
           <GameErrorNotice message={gameError} onRetry={handleRetry} />
         ) : null}
-        <EvidencePanel confessionLevel={confessionLevel} isAnalyzing={gameSession.phase === "JUDGING"} />
+        <EvidencePanel
+          confessionLevel={confessionLevel}
+          rapportLevel={latestAnalysis?.rapportLevel ?? 12}
+          anxietyLevel={latestAnalysis?.anxietyLevel ?? 18}
+          resistanceLevel={latestAnalysis?.resistanceLevel ?? 78}
+          isAnalyzing={gameSession.phase === "JUDGING"}
+        />
         <ChatInput disabled={gameSession.phase !== "PLAYER_TURN"} onSend={handleSend} />
       </section>
     </main>

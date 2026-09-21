@@ -68,9 +68,23 @@ export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict
   const evidenceCount = ["출입 카드", "단체 채팅", "카페 영수증"].filter((term) =>
     playerText.includes(term),
   ).length;
+  const rapportSignals = ["이해", "솔직", "힘들", "억울", "당신 입장", "기회"].filter((term) =>
+    playerText.includes(term),
+  ).length;
+  const hostileSignals = ["닥쳐", "거짓말쟁이", "범인 확실", "감옥", "협박"].filter((term) =>
+    playerText.includes(term),
+  ).length;
+  const motiveSignals = ["경쟁", "질투", "열등감", "인정", "탈락"].filter((term) =>
+    playerText.includes(term),
+  ).length;
+  const rapportLevel = clamp(18 + rapportSignals * 18 - hostileSignals * 20, 0, 90);
+  const anxietyLevel = confessed ? 100 : clamp(16 + evidenceCount * 20 + motiveSignals * 10, 0, 95);
+  const resistanceLevel = confessed
+    ? 0
+    : clamp(72 + hostileSignals * 15 - rapportSignals * 12 - evidenceCount * 8, 8, 100);
   const confessionLevel = confessed
     ? 100
-    : clamp(10 + evidenceCount * 24 + playerMessages.length * 4, 0, 92);
+    : clamp(6 + evidenceCount * 14 + motiveSignals * 8 + rapportLevel / 5 - resistanceLevel / 8, 0, 92);
   const battleState = confessed ? "PLAYER_WIN" : gaveUp ? "SIBLING_WIN" : "CONTINUE";
 
   const reason = confessed
@@ -84,6 +98,9 @@ export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict
   return {
     battleState,
     confessionLevel,
+    rapportLevel,
+    anxietyLevel,
+    resistanceLevel,
     playerScore,
     siblingScore,
     reason,

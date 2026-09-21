@@ -14,6 +14,9 @@ export type JudgeScore = {
 export type JudgeVerdict = {
   battleState: BattleState;
   confessionLevel: number;
+  rapportLevel: number;
+  anxietyLevel: number;
+  resistanceLevel: number;
   playerScore: JudgeScore;
   siblingScore: JudgeScore;
   reason: string;

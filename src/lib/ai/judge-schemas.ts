@@ -70,6 +70,18 @@ export function parseJudgeVerdict(value: unknown): JudgeVerdict | null {
     !Number.isInteger(verdict.confessionLevel) ||
     verdict.confessionLevel < 0 ||
     verdict.confessionLevel > 100 ||
+    typeof verdict.rapportLevel !== "number" ||
+    !Number.isInteger(verdict.rapportLevel) ||
+    verdict.rapportLevel < 0 ||
+    verdict.rapportLevel > 100 ||
+    typeof verdict.anxietyLevel !== "number" ||
+    !Number.isInteger(verdict.anxietyLevel) ||
+    verdict.anxietyLevel < 0 ||
+    verdict.anxietyLevel > 100 ||
+    typeof verdict.resistanceLevel !== "number" ||
+    !Number.isInteger(verdict.resistanceLevel) ||
+    verdict.resistanceLevel < 0 ||
+    verdict.resistanceLevel > 100 ||
     !isJudgeScore(verdict.playerScore) ||
     !isJudgeScore(verdict.siblingScore) ||
     typeof verdict.reason !== "string" ||
@@ -88,6 +100,9 @@ export function parseJudgeVerdict(value: unknown): JudgeVerdict | null {
   return {
     battleState: verdict.battleState as JudgeVerdict["battleState"],
     confessionLevel: verdict.confessionLevel,
+    rapportLevel: verdict.rapportLevel,
+    anxietyLevel: verdict.anxietyLevel,
+    resistanceLevel: verdict.resistanceLevel,
     playerScore: verdict.playerScore,
     siblingScore: verdict.siblingScore,
     reason: verdict.reason.trim(),
@@ -119,6 +134,9 @@ export const judgeVerdictJsonSchema = {
   properties: {
     battleState: { type: "string", enum: BATTLE_STATES },
     confessionLevel: { type: "integer", minimum: 0, maximum: 100 },
+    rapportLevel: { type: "integer", minimum: 0, maximum: 100 },
+    anxietyLevel: { type: "integer", minimum: 0, maximum: 100 },
+    resistanceLevel: { type: "integer", minimum: 0, maximum: 100 },
     playerScore: scoreJsonSchema,
     siblingScore: scoreJsonSchema,
     reason: { type: "string", minLength: 1, maxLength: 240 },
@@ -127,6 +145,9 @@ export const judgeVerdictJsonSchema = {
   required: [
     "battleState",
     "confessionLevel",
+    "rapportLevel",
+    "anxietyLevel",
+    "resistanceLevel",
     "playerScore",
     "siblingScore",
     "reason",

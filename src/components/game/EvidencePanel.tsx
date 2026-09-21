@@ -4,6 +4,9 @@ import { COURT_CASE } from "@/lib/game/case";
 
 type EvidencePanelProps = {
   confessionLevel: number;
+  rapportLevel: number;
+  anxietyLevel: number;
+  resistanceLevel: number;
   isAnalyzing: boolean;
 };
 
@@ -15,7 +18,13 @@ function gaugeLabel(level: number) {
   return "완강히 부인";
 }
 
-export function EvidencePanel({ confessionLevel, isAnalyzing }: EvidencePanelProps) {
+export function EvidencePanel({ confessionLevel, rapportLevel, anxietyLevel, resistanceLevel, isAnalyzing }: EvidencePanelProps) {
+  const psyche = [
+    { label: "신뢰", value: rapportLevel, color: "bg-[#74a88e]" },
+    { label: "불안", value: anxietyLevel, color: "bg-[#d3a84c]" },
+    { label: "방어", value: resistanceLevel, color: "bg-[#a95454]" },
+  ];
+
   return (
     <aside className="shrink-0 border-t border-[#373b40] bg-[#171a1d] px-3 py-3 text-white sm:px-5" aria-label="수사 정보">
       <div className="mx-auto max-w-3xl">
@@ -31,6 +40,14 @@ export function EvidencePanel({ confessionLevel, isAnalyzing }: EvidencePanelPro
               className="h-full rounded-full bg-[linear-gradient(90deg,#c99835,#f1d57f,#d84d4d)] transition-[width] duration-700 ease-out"
               style={{ width: `${confessionLevel}%` }}
             />
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-3 border-t border-white/8 pt-2.5">
+            {psyche.map((signal) => (
+              <div key={signal.label}>
+                <div className="flex justify-between text-[0.6rem] font-bold text-[#9ca8b0]"><span>{signal.label}</span><span>{signal.value}</span></div>
+                <div className="mt-1 h-1 overflow-hidden rounded-full bg-black/35"><div className={`h-full rounded-full transition-[width] duration-700 ${signal.color}`} style={{ width: `${signal.value}%` }} /></div>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -49,6 +66,12 @@ export function EvidencePanel({ confessionLevel, isAnalyzing }: EvidencePanelPro
             </article>
           ))}
         </div>
+        <details className="mt-2 rounded-xl border border-white/10 bg-[#22272b] px-3 py-2">
+          <summary className="cursor-pointer text-[0.68rem] font-extrabold text-[#d8b45d]">행동 관찰 메모 · 프로파일링 단서</summary>
+          <ul className="mt-2 space-y-1 text-[0.65rem] font-medium leading-4 text-[#aeb8bf]">
+            {COURT_CASE.behaviorNotes.map((note) => <li key={note}>· {note}</li>)}
+          </ul>
+        </details>
       </div>
     </aside>
   );

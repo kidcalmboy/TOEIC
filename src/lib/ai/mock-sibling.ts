@@ -28,11 +28,20 @@ export function createMockSiblingReply(messages: Message[]) {
     .join(" ");
   const hasAccessRecord = fullInterrogation.includes("출입 카드") || fullInterrogation.includes("8시 42분");
   const hasGroupChat = fullInterrogation.includes("단체 채팅") || fullInterrogation.includes("usb 챙겨");
+  const hasProfileRead = /경쟁|질투|열등감|인정받|탈락/.test(fullInterrogation);
+  const hasRapport = /이해|솔직|기회|당신 입장|힘들/.test(fullInterrogation);
 
-  if (hasAccessRecord && hasGroupChat) {
+  if (hasAccessRecord && hasGroupChat && hasProfileRead && hasRapport) {
     return [
       "...알겠습니다. 더는 부인할 수 없네요. 제가 USB를 가져갔습니다.",
       "경쟁작을 탈락시키고 싶어서 다시 미디어실에 들어갔습니다.",
+    ];
+  }
+
+  if (hasAccessRecord && hasGroupChat) {
+    return [
+      "시간만 보면 그렇게 생각할 수 있겠죠. 하지만 그게 제가 훔쳤다는 증거는 아니잖아요.",
+      "왜 다들 처음부터 제가 그랬다고 정해 놓고 묻는 겁니까?",
     ];
   }
 
