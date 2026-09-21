@@ -25,25 +25,33 @@ function createGeminiProvider(apiKey: string): JudgeProvider {
 
   return {
     async evaluate(request) {
-      const response = await client.models.generateContent({
-        model:
-          process.env.GEMINI_JUDGE_MODEL ||
-          process.env.GEMINI_SIBLING_MODEL ||
-          "gemini-3.5-flash-lite",
-        contents: buildJudgeInput(request.turnCount, request.messages),
-        config: {
-          abortSignal: AbortSignal.timeout(6_000),
-          systemInstruction: JUDGE_SYSTEM_PROMPT,
-          maxOutputTokens: 600,
-          responseMimeType: "application/json",
-          responseJsonSchema: judgeVerdictJsonSchema,
-        },
-      });
+      const configuredModel = process.env.GEMINI_JUDGE_MODEL || process.env.GEMINI_SIBLING_MODEL || "gemini-3.5-flash-lite";
+      const models = [...new Set([configuredModel, "gemini-2.5-flash-lite"])];
+      let lastError: unknown;
 
-      if (!response.text) throw new Error("Gemini returned an empty judge response");
-      const parsed = parseJudgeVerdict(JSON.parse(response.text) as unknown);
-      if (!parsed) throw new Error("Judge response failed schema validation");
-      return parsed;
+      for (const model of models) {
+        try {
+          const response = await client.models.generateContent({
+            model,
+            contents: buildJudgeInput(request.turnCount, request.messages),
+            config: {
+              abortSignal: AbortSignal.timeout(3_500),
+              systemInstruction: JUDGE_SYSTEM_PROMPT,
+              maxOutputTokens: 600,
+              responseMimeType: "application/json",
+              responseJsonSchema: judgeVerdictJsonSchema,
+            },
+          });
+          if (!response.text) throw new Error("Gemini returned an empty judge response");
+          const parsed = parseJudgeVerdict(JSON.parse(response.text) as unknown);
+          if (!parsed) throw new Error("Judge response failed schema validation");
+          return parsed;
+        } catch (error) {
+          lastError = error;
+        }
+      }
+
+      throw lastError ?? new Error("All Gemini judge models failed");
     },
   };
 }

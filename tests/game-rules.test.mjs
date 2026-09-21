@@ -4,6 +4,7 @@ import {
   decideBattleOutcome,
 } from "../src/lib/game/outcome.ts";
 import { getMomSequence } from "../src/lib/game/mom-sequence.ts";
+import { createMockSiblingReply } from "../src/lib/ai/mock-sibling.ts";
 import {
   calculateResultScores,
   createGameResult,
@@ -112,4 +113,28 @@ test("엄마 시퀀스는 승패별 올바른 발화 순서를 가진다", () =>
     ["SYSTEM", "MOM", "MOM", "SIBLING", "MOM"],
   );
   assert.deepEqual(getMomSequence("PLAYING"), []);
+});
+
+test("로컬 용의자는 마지막 질문의 의도에 맞춰 답한다", () => {
+  const base = [{ id: "s1", sender: "SIBLING", content: "밤 9시에 회사를 나왔습니다.", timestamp: 1 }];
+  const ask = (content) => createMockSiblingReply([
+    ...base,
+    { id: `p_${content}`, sender: "PLAYER", content, timestamp: 2 },
+  ])[0];
+
+  assert.match(ask("당신 이름과 나이는?"), /제임스 밀러.*서른여덟/);
+  assert.match(ask("마이클과 어떤 관계였죠?"), /동료|함께 일한/);
+  assert.match(ask("퇴근한 뒤 어디로 갔습니까?"), /집으로/);
+  assert.match(ask("왜 9시를 그렇게 정확히 기억하죠?"), /차 시계/);
+});
+
+test("로컬 용의자는 이미 인정한 사실을 다음 답변에서도 유지한다", () => {
+  const response = createMockSiblingReply([
+    { id: "s1", sender: "SIBLING", content: "돌아가지 않았습니다.", timestamp: 1 },
+    { id: "p1", sender: "PLAYER", content: "9시 26분에 회사로 돌아왔죠?", timestamp: 2 },
+    { id: "s2", sender: "SIBLING", content: "회사에 잠깐 돌아간 건 맞습니다.", timestamp: 3 },
+    { id: "p2", sender: "PLAYER", content: "그 뒤에는 어디로 갔습니까?", timestamp: 4 },
+  ])[0];
+
+  assert.match(response, /회사에 잠깐 들른 뒤 집/);
 });
