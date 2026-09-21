@@ -2,10 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChatHeader } from "@/components/game/ChatHeader";
 import { ChatInput } from "@/components/game/ChatInput";
-import { ChatWindow } from "@/components/game/ChatWindow";
-import { SuspectObservation } from "@/components/game/SuspectObservation";
+import { InterrogationScene } from "@/components/game/InterrogationScene";
 import { GameErrorNotice } from "@/components/game/GameErrorNotice";
 import styles from "./game.module.css";
 import { mockTypingDelay } from "@/lib/ai/mock-sibling";
@@ -278,34 +276,20 @@ export function GameScreen() {
     return <main className={`${styles.stage} grid place-items-center px-5 text-sm font-bold text-[#6d5738]`}>심문 기록을 불러오는 중...</main>;
   }
 
-  const nextMomCue =
-    gameSession.phase === "MOM_SEQUENCE"
-      ? getMomSequence(gameSession.status)[gameSession.momSequenceIndex]
-      : undefined;
-  const typingSender =
-    nextMomCue?.sender === "MOM" || nextMomCue?.sender === "SIBLING"
-      ? nextMomCue.sender
-      : undefined;
   const latestAnalysis = gameSession.judgeHistory.at(-1);
 
   return (
     <main className={`${styles.stage} flex items-center justify-center`}>
-      <section className={`${styles.messenger} flex w-full max-w-4xl flex-col overflow-hidden`} aria-label="용의자 심문">
-        <ChatHeader onBack={() => router.push("/intro")} />
-        <ChatWindow
+      <section className={`${styles.messenger} flex w-full flex-col overflow-hidden`} aria-label="용의자 심문">
+        <InterrogationScene
           messages={gameSession.messages}
           phase={gameSession.phase}
-          typingSender={typingSender}
+          analysis={latestAnalysis}
+          onBack={() => router.push("/intro")}
         />
         {gameError ? (
           <GameErrorNotice message={gameError} onRetry={handleRetry} />
         ) : null}
-        <SuspectObservation
-          rapportLevel={latestAnalysis?.rapportLevel ?? 12}
-          anxietyLevel={latestAnalysis?.anxietyLevel ?? 18}
-          resistanceLevel={latestAnalysis?.resistanceLevel ?? 78}
-          isAnalyzing={gameSession.phase === "JUDGING"}
-        />
         <ChatInput disabled={gameSession.phase !== "PLAYER_TURN"} onSend={handleSend} />
       </section>
     </main>

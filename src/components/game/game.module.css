@@ -1,15 +1,89 @@
 .stage {
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at 15% 85%, rgb(185 145 70 / 18%), transparent 24rem),
-    radial-gradient(circle at 88% 12%, rgb(111 42 39 / 22%), transparent 28rem),
-    #211713;
+  background: #050706;
 }
 
 .messenger {
   height: 100dvh;
-  background: #d8c7a5;
+  background: #050706;
 }
+
+.interrogationScene {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: url("/images/interrogation-room.png");
+  background-position: center 43%;
+  background-size: cover;
+  animation: scene-breathe 12s ease-in-out infinite alternate;
+}
+
+.sceneVignette {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 34%) 0%, transparent 22%, transparent 61%, rgb(0 0 0 / 58%) 100%),
+    radial-gradient(circle at 54% 39%, transparent 24%, rgb(0 0 0 / 8%) 66%, rgb(0 0 0 / 32%) 100%);
+  pointer-events: none;
+}
+
+.sceneHud {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  min-height: 5rem;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.25rem;
+  color: #ecebe6;
+}
+
+.sceneHud p { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.22em; color: rgb(255 255 255 / 42%); }
+.sceneHud h1 { margin-top: 0.2rem; font-size: 0.9rem; font-weight: 750; letter-spacing: -0.02em; }
+.sceneBack { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgb(255 255 255 / 14%); border-radius: 999px; background: rgb(4 6 5 / 48%); color: white; cursor: pointer; }
+.recording { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; color: rgb(255 255 255 / 42%); }
+.recording i { width: 0.42rem; height: 0.42rem; border-radius: 999px; background: #a92f34; box-shadow: 0 0 0.8rem rgb(169 47 52 / 70%); animation: rec-pulse 1.5s ease-in-out infinite; }
+
+.behaviorCaption {
+  position: absolute;
+  z-index: 2;
+  top: 19%;
+  right: clamp(1rem, 5vw, 5rem);
+  max-width: min(18rem, 44vw);
+  border-left: 1px solid rgb(184 153 89 / 55%);
+  padding: 0.45rem 0 0.45rem 0.8rem;
+  color: rgb(234 231 220 / 72%);
+  font-size: 0.72rem;
+  font-style: italic;
+  line-height: 1.5;
+  text-shadow: 0 2px 12px black;
+}
+.behaviorCaption span { display: block; margin-bottom: 0.25rem; color: #a58a55; font-size: 0.52rem; font-style: normal; font-weight: 900; letter-spacing: 0.22em; }
+
+.dialogueWrap { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; padding: 0 1rem 1.1rem; }
+.thinkingCaption { margin: 0 auto 0.55rem; width: fit-content; color: rgb(238 236 226 / 58%); font-size: 0.7rem; font-style: italic; text-shadow: 0 2px 10px black; }
+.thinkingCaption span { letter-spacing: 0.2em; animation: dialogue-blink 900ms steps(2) infinite; }
+.gameDialogue {
+  position: relative;
+  width: min(58rem, 100%);
+  min-height: 7.2rem;
+  margin: 0 auto;
+  border: 1px solid rgb(204 191 157 / 28%);
+  background: linear-gradient(135deg, rgb(12 15 14 / 94%), rgb(19 22 20 / 88%));
+  padding: 1.55rem 1.3rem 1.1rem;
+  box-shadow: 0 1.2rem 4rem rgb(0 0 0 / 45%), inset 0 1px rgb(255 255 255 / 5%);
+  color: #edece7;
+}
+.speakerLabel { position: absolute; top: -0.72rem; left: 1rem; border-left: 3px solid #9e292f; background: #e5e1d5; padding: 0.35rem 0.8rem; color: #191b1a; font-size: 0.67rem; font-weight: 900; letter-spacing: 0.08em; }
+.gameDialogue p { font-size: clamp(0.95rem, 2vw, 1.12rem); font-weight: 560; line-height: 1.75; text-shadow: 0 1px 5px black; }
+.dialogueCursor { display: inline-block; width: 0.42rem; height: 0.9rem; margin-left: 0.25rem; background: #a92f34; translate: 0 0.1rem; animation: dialogue-blink 500ms steps(1) infinite; }
+.suspectThinking::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgb(10 13 11 / 8%); animation: suspect-tension 1.8s ease-in-out infinite alternate; pointer-events: none; }
 
 .chatBackground {
   background-color: #d8c7a5;
@@ -77,18 +151,26 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes scene-breathe { from { filter: brightness(0.98); } to { filter: brightness(1.025); } }
+@keyframes rec-pulse { 50% { opacity: 0.35; } }
+@keyframes dialogue-blink { 50% { opacity: 0; } }
+@keyframes suspect-tension { from { backdrop-filter: brightness(0.98); } to { backdrop-filter: brightness(1.04); } }
+
 @media (min-width: 640px) {
-  .stage { padding: 1.5rem; }
   .messenger {
-    height: calc(100dvh - 3rem);
-    max-height: 900px;
-    border: 1px solid rgb(255 255 255 / 75%);
-    border-radius: 1.75rem;
-    box-shadow: 0 28px 80px rgb(37 55 67 / 18%);
+    height: 100dvh;
   }
+  .dialogueWrap { padding: 0 2rem 1.6rem; }
+  .gameDialogue { min-height: 8rem; padding: 1.8rem 1.8rem 1.3rem; }
+}
+
+@media (max-aspect-ratio: 4 / 5) {
+  .interrogationScene { background-position: 54% center; }
+  .behaviorCaption { top: 15%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .typingDot { animation: none; }
   .messageEnter { animation: none; }
+  .interrogationScene, .recording i, .dialogueCursor, .thinkingCaption span, .suspectThinking::after { animation: none; }
 }
