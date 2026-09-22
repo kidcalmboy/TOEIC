@@ -34,11 +34,11 @@ export function ResultCard({
             {result.grade}
           </div>
           <h1 className="mt-7 text-4xl font-black tracking-[-0.06em] text-[#202a30]">
-            {didWin ? "자백 확보!" : "심문 실패"}
+            {didWin ? "CASE CLOSED" : "심문 종료"}
           </h1>
           <p className="mt-3 max-w-xs text-sm font-semibold leading-6 text-[#667983]">
             {didWin
-              ? "용의자로부터 범행 자백을 받아냈습니다."
+              ? "사건의 전모가 기록되고 수사가 종결되었습니다."
               : "용의자의 자백을 받아내지 못했습니다."}
           </p>
           <div className="mt-7 flex items-center gap-5 rounded-2xl bg-white/70 px-5 py-3">

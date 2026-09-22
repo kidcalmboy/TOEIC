@@ -17,48 +17,47 @@ function suspectText(messages: Message[]) {
   return messages.filter((message) => message.sender === "SIBLING").map((message) => message.content.toLowerCase()).join(" ");
 }
 
+const FACT_PATTERNS = [
+  /타이어|무늬|자국/,
+  /패스파인더|닛산|차량|자동차/,
+  /트위드|트렌턴|이동 경로|도로/,
+  /신발|부츠|발자국/,
+  /제시카|로이드/,
+];
+
 export function createMockOpening() {
-  return ["밤 9시에 회사를 나왔습니다. 마이클은 그때 살아 있었어요.", "그 뒤로는 돌아가지 않았습니다."];
+  return ["제시카 로이드의 실종과 저는 아무 관련이 없습니다.", "도움이 된다면 질문에 답하겠습니다."];
 }
 
 export function createMockSiblingReply(messages: Message[]) {
   const players = playerMessages(messages);
   const content = players.at(-1)?.content.toLowerCase().trim() ?? "";
   const fullInterrogation = players.map((message) => message.content.toLowerCase()).join(" ");
-  const priorQuestions = players.slice(0, -1).map((message) => message.content.toLowerCase());
   const answers = suspectText(messages);
-  const admittedReturn = /돌아간 건|잠깐 돌아|다시 들어/.test(answers);
-  const admittedArgument = /다퉜|사이가 좋진|말다툼/.test(answers);
-  const hasReturnPressure = /9시 26분|다시 돌아|돌아왔|재입실|지하 출입|회사로 다시/.test(fullInterrogation);
-  const hasArgumentPressure = /말다툼|다퉜|마이클|횡령|폭로/.test(fullInterrogation);
-  const hasProfileRead = /배신|분노|폭로|두려|실수|고의가 아니|순간적/.test(fullInterrogation);
-  const hasRapport = /이해|솔직|기회|당신 입장|힘들|말해도|믿/.test(fullInterrogation);
-  const isRepeated = priorQuestions.some((question) => {
-    const meaningful = content.split(/\s+/).filter((token) => token.length >= 2);
-    return meaningful.length >= 2 && meaningful.filter((token) => question.includes(token)).length >= 2;
-  });
+  const factCount = FACT_PATTERNS.filter((pattern) => pattern.test(fullInterrogation)).length;
+  const currentFact = FACT_PATTERNS.some((pattern) => pattern.test(content));
+  const hasRapport = /이해|솔직|기회|당신 입장|끝낼|가족|명예|도와|찾게|협조|진실/.test(fullInterrogation);
+  const directAccusation = /죽였|살해|범인|당신이 한|네가 한/.test(fullInterrogation);
+  const admittedVehicle = /제 차|패스파인더를 운전|그 길을 지난/.test(answers);
 
-  if (hasReturnPressure && hasArgumentPressure && hasProfileRead && hasRapport) {
-    return ["...마이클이 횡령을 폭로하겠다고 했습니다. 순간 눈이 뒤집혔어요.", "제가 마이클을 죽였습니다. 손전등으로 한 번 내리쳤습니다."];
+  if ((factCount >= 2 && hasRapport) || (factCount >= 3 && directAccusation)) {
+    return ["...더는 부인할 수 없습니다.", "제가 제시카 로이드를 죽였습니다. 제시카가 있는 곳을 알려드리겠습니다."];
   }
-  if (/닥쳐|쓰레기|살인마|거짓말쟁이/.test(content)) return ["그런 식으로 말하면 더는 대답하지 않겠습니다."];
-  if (/이름|누구|신원|소개|나이|몇 살/.test(content)) return ["제임스 밀러, 서른여덟입니다. 여기서 기록관리 책임자로 7년 일했습니다."];
-  if (/직업|무슨 일|업무|회사에서/.test(content)) return ["지하 기록보관소와 음원 원본을 관리했습니다. 마이클은 회계 담당이었고요."];
-  if (/왜 여기|왜 잡|왜 조사|무슨 사건|무슨 일/.test(content)) return ["마이클이 죽었고 제가 마지막으로 다툰 사람이라서겠죠. 그렇다고 제가 죽인 건 아닙니다."];
-  if (/관계|사이|어떤 사람|친했|마이클.*누구/.test(content)) return [admittedArgument ? "7년을 같이 일했습니다. 최근 돈 문제로 틀어진 건 사실입니다." : "오래 함께 일한 동료였습니다. 최근엔 업무 문제로 조금 불편했고요."];
-  if (/마지막|언제.*봤|마지막으로.*봤|살아 있/.test(content)) return ["퇴근 직전 복도에서 봤습니다. 밤 9시쯤이었고, 그때는 분명 살아 있었습니다."];
-  if (/9시.*왜|왜.*9시|정확히.*시간|시간.*정확|어떻게.*기억/.test(content)) return ["주차장에 내려가 차 시계를 봤습니다. 매일 같은 시간에 나가니 기억하는 겁니다."];
-  if (/퇴근.*후|그 뒤|어디.*갔|알리바이|집에/.test(content)) return [admittedReturn ? "차를 돌려 회사에 잠깐 들른 뒤 집으로 갔습니다. 그 부분은 아까 말했습니다." : "곧장 집으로 갔습니다. 혼자였기 때문에 그걸 증명할 사람은 없습니다."];
-  if (/9시 26분|다시 돌아|돌아왔|재입실|지하 출입|회사로 다시/.test(content)) return [admittedReturn ? "네, 잠깐 돌아왔습니다. 하지만 마이클을 해치지는 않았습니다." : "...회사에 잠깐 돌아간 건 맞습니다. 두고 온 서류가 있었어요."];
-  if (/말다툼|다퉜|싸웠|횡령|폭로|돈 문제/.test(content)) return [admittedArgument ? "마이클이 제 장부 처리를 문제 삼았습니다. 언성이 높아졌지만 그게 전부입니다." : "사이가 좋진 않았습니다. 돈 문제로 언쟁한 적은 있어도 사람을 죽이진 않았습니다."];
-  if (/손전등|흉기|무기|무엇으로|뭘로.*때/.test(content)) return [admittedReturn ? "기록보관소에 금속 손전등이 있었던 건 압니다. 전 그걸 들지 않았습니다." : "무슨 흉기가 쓰였는지도 모릅니다. 왜 그걸 저한테 묻는 겁니까?"];
-  if (/죽였|살해|범인|때렸|내리쳤|네가 한|당신이 한/.test(content)) return ["아닙니다. 마이클과 갈등이 있었다고 해서 제가 죽였다는 건 비약입니다."];
-  if (/기분|감정|화났|분노|배신|어땠/.test(content)) return ["화가 난 건 맞습니다. 마이클이 절 범죄자 취급했으니까요. 하지만 분노와 살인은 다릅니다."];
-  if (/이해|솔직|기회|당신 입장|힘들|말해도/.test(content)) return [hasReturnPressure ? "...돌아간 사실을 숨긴 건 겁이 났기 때문입니다. 그게 살인을 인정하는 건 아닙니다." : "절 범인으로 정해 놓지 않는다면 말하겠습니다. 마이클과 심하게 틀어져 있었습니다."];
-  if (/왜|어째서|이유/.test(content)) return ["무엇에 대한 이유를 묻는 겁니까? 질문을 구체적으로 해주십시오."];
-  if (/네|예|아니|맞아|맞습니까|했습니까/.test(content)) return ["그 질문에는 아니라고 답하겠습니다. 제가 인정한 건 방금 말한 부분까지입니다."];
-  if (isRepeated) return ["그 질문에는 이미 답했습니다. 어느 부분이 납득되지 않는지 정확히 말해주십시오."];
-  return ["질문의 뜻을 정확히 모르겠습니다. 마이클에 관해 무엇을 알고 싶은지 구체적으로 물어보세요."];
+  if (/닥쳐|쓰레기|살인마|거짓말쟁이/.test(content)) return ["그런 식이라면 더는 답하지 않겠습니다."];
+  if (/이름|누구|신원|소개/.test(content)) return ["러셀 윌리엄스입니다. 캐나다 공군 대령이고 트렌턴 기지를 지휘하고 있습니다."];
+  if (/직업|무슨 일|업무|계급|군인/.test(content)) return ["공군 대령입니다. 기지 운영을 책임집니다."];
+  if (/왜 여기|왜 조사|무슨 사건|무슨 일/.test(content)) return ["제시카 로이드의 실종을 조사하는 것으로 압니다. 저는 자발적으로 협조하러 왔습니다."];
+  if (/제시카|로이드|피해자|아는 사이|관계/.test(content)) return ["...개인적으로 아는 사이는 아닙니다. 이름은 실종 보도로 알았습니다."];
+  if (/타이어|무늬|자국/.test(content)) return [admittedVehicle ? "...제 차 타이어가 현장 자국과 같다는 말씀입니까?" : "...그런 무늬가 흔하진 않겠지만, 그것만으로 제 차라고 할 수는 없습니다."];
+  if (/패스파인더|닛산|차량|자동차/.test(content)) return ["...닛산 패스파인더를 운전합니다. 하지만 차종이 같다는 것이 범죄를 뜻하진 않습니다."];
+  if (/트위드|트렌턴|이동 경로|도로|지나/.test(content)) return ["...기지와 집을 오가며 그 도로를 이용한 적은 있습니다. 정확한 날짜는 기억나지 않습니다."];
+  if (/신발|부츠|발자국|감식/.test(content)) return ["...제 신발을 확인하겠다는 겁니까? 영장이 필요하다면 절차대로 하십시오."];
+  if (/평판|명예|지휘관|대령|가족/.test(content)) return ["제 경력과 가족이 이 일로 무너질 수 있다는 건 압니다. 그래서 더 신중히 답하는 겁니다."];
+  if (/죽였|살해|범인|당신이 한|네가 한/.test(content)) return [factCount >= 2 ? "...우연으로만 보기 어렵다는 건 압니다. 하지만 그 말을 지금은 할 수 없습니다." : "아닙니다. 근거 없이 그렇게 단정하지 마십시오."];
+  if (/이해|솔직|기회|당신 입장|끝낼|도와|협조|진실/.test(content)) return [currentFact || factCount > 0 ? "...제가 그 길을 지났다는 사실부터 말씀드리겠습니다. 하지만 시간을 좀 주십시오." : "차분히 질문하시면 제가 아는 범위에서 답하겠습니다."];
+  if (/왜|어째서|이유/.test(content)) return ["무엇에 대한 이유를 묻는지 구체적으로 말씀해 주십시오."];
+  if (currentFact) return ["...그 사실을 어디서 확인하셨습니까?"];
+  return ["질문의 뜻을 정확히 모르겠습니다. 확인하려는 사실을 구체적으로 말씀해 주십시오."];
 }
 
 export function mockTypingDelay(seed: string, kind: "OPENING" | "REPLY") {

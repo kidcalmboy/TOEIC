@@ -47,7 +47,7 @@ export function AuthShell({
                 밤 9시에 회사를 나왔습니다.
               </div>
               <div className="ml-auto w-fit rounded-2xl rounded-br-md bg-[#ffda5c] px-4 py-3 text-sm font-semibold text-[#252a2d] shadow-sm">
-                마이클과 마지막으로 나눈 말은 뭐였죠?
+                현장 타이어 자국이 당신 차와 같은데요?
               </div>
               <p className="mt-8 max-w-sm text-4xl font-black leading-[1.18] tracking-[-0.055em] text-[#23323a]">
                 증언은 흔들려도

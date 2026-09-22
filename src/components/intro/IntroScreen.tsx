@@ -112,7 +112,7 @@ export function IntroScreen() {
                 <p className="mb-5 text-center text-xs font-black tracking-[0.18em] text-[#6c512c]">SUSPECT STATEMENT</p>
                 <div className="space-y-3">
                   <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">밤 9시에 회사를 나왔습니다.</div>
-                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">마이클은 그때 살아 있었어요.</div>
+                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">제시카의 실종과 저는 무관합니다.</div>
                   <div className="rounded-lg bg-[#8f2228] px-4 py-3 text-sm font-black leading-6 text-white shadow-lg">왜 시간을 그렇게 정확히 기억하죠?</div>
                   <div className="rounded-lg border-2 border-[#ad8439] bg-white px-4 py-3 text-sm font-bold leading-5 text-[#392d1d]">그가 입술을 깨물며 시선을 피한다.</div>
                 </div>

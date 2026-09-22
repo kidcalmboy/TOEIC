@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./game.module.css";
+import { COURT_CASE } from "@/lib/game/case";
 import type { GamePhase } from "@/types/game";
 import type { JudgeEvaluation } from "@/types/judge";
 import type { Message } from "@/types/message";
@@ -23,17 +24,23 @@ function behavior(analysis?: JudgeEvaluation) {
   return "침착한 척 표정을 감춘다.";
 }
 
+function statesKnownFact(content: string) {
+  return /타이어|패스파인더|닛산|트위드|제시카|신발|부츠|이동 경로|트렌턴/.test(content);
+}
+
 export function InterrogationScene({ messages, phase, analysis, onBack }: InterrogationSceneProps) {
   const latestMessage = messages.at(-1);
   const isSuspectThinking = phase === "OPENING_TYPING" || phase === "SIBLING_TYPING";
   const content = latestMessage?.content ?? "";
+  const latestPlayerMessage = [...messages].reverse().find((message) => message.sender === "PLAYER");
+  const factPressure = statesKnownFact(latestPlayerMessage?.content ?? "");
 
   const speaker = useMemo(() => {
-    if (!latestMessage) return "제임스 밀러";
+    if (!latestMessage) return "러셀 윌리엄스";
     if (latestMessage.sender === "PLAYER") return "수사관 · 나";
     if (latestMessage.sender === "MOM") return "수사반장";
     if (latestMessage.sender === "SYSTEM") return "상황";
-    return "용의자 · 제임스 밀러";
+    return "용의자 · 러셀 윌리엄스";
   }, [latestMessage]);
 
   return (
@@ -43,29 +50,36 @@ export function InterrogationScene({ messages, phase, analysis, onBack }: Interr
         <button className={styles.sceneBack} onClick={onBack} type="button" aria-label="사건 파일로 돌아가기">←</button>
         <div>
           <p>CASE 01 · INTERROGATION</p>
-          <h1>용의자 제임스 밀러</h1>
+          <h1>용의자 러셀 윌리엄스</h1>
         </div>
         <span className={styles.recording}><i /> REC</span>
       </header>
 
       <div className={styles.behaviorCaption} aria-live="polite">
         <span>관찰</span>
-        {phase === "JUDGING" ? "그의 표정을 살피는 중이다..." : behavior(analysis)}
+        {phase === "JUDGING"
+          ? "그의 표정을 살피는 중이다..."
+          : isSuspectThinking && factPressure
+            ? "동공이 흔들린다. 대답하기 전 숨을 고른다."
+            : behavior(analysis)}
       </div>
 
       <aside className={styles.caseMemo} aria-label="사건 메모">
-        <p>CASE MEMO</p>
-        <dl>
-          <div><dt>피해자</dt><dd>마이클 해리스, 34세</dd></div>
-          <div><dt>발견 장소</dt><dd>노스브리지 레코드사 지하 기록보관소</dd></div>
-          <div><dt>사망 추정</dt><dd>11월 17일 21:20–21:50</dd></div>
-          <div><dt>제임스의 주장</dt><dd>21:00 퇴근 후 돌아오지 않았다</dd></div>
-        </dl>
+        <div className={styles.memoHeading}><span>CASE MEMO</span><small>수사 자료</small></div>
+        <p className={styles.memoDisclaimer}>{COURT_CASE.disclaimer}</p>
+        <div className={styles.memoScroll}>
+          {COURT_CASE.publicDossier.map((section) => (
+            <section className={styles.memoSection} key={section.id}>
+              <h2>{section.title}</h2>
+              <ul>{section.items.map((item) => <li key={item}>{item}</li>)}</ul>
+            </section>
+          ))}
+        </div>
       </aside>
 
       <div className={styles.dialogueWrap}>
         {isSuspectThinking ? (
-          <div className={styles.thinkingCaption}>제임스가 대답을 고르고 있다<span>...</span></div>
+          <div className={styles.thinkingCaption}>{factPressure ? "러셀이 시선을 피하며 답을 고른다" : "러셀이 대답을 고르고 있다"}<span>...</span></div>
         ) : null}
         <div className={styles.gameDialogue} aria-live="polite">
           <div className={styles.speakerLabel}>{speaker}</div>

@@ -6,14 +6,14 @@ import { readAuthSession } from "@/lib/auth/auth";
 import { readGameSession } from "@/lib/game/session";
 
 const lines = [
-  "2003년 11월 17일, 밤 10시 40분.",
-  "노스브리지 레코드사 지하에서 한 남자의 시신이 발견됐다.",
-  "피해자는 회계 담당자 마이클 해리스, 서른네 살.",
-  "사망 추정 시각은 밤 9시 20분에서 9시 50분 사이.",
-  "유력한 용의자는 그의 동료, 제임스 밀러.",
-  "제임스는 밤 9시에 퇴근한 뒤 돌아오지 않았다고 주장한다.",
-  "당신에게 주어진 것은 증거가 아니라 그의 말뿐이다.",
-  "그가 스스로 진실을 말하게 하라.",
+  "2010년 1월, 캐나다 온타리오주 트위드.",
+  "스물일곱 살 제시카 로이드가 집에서 흔적도 없이 사라졌다.",
+  "눈 위에는 낯선 차량의 독특한 타이어 자국만 남아 있었다.",
+  "경찰은 도로 검문에서 같은 무늬의 닛산 패스파인더를 발견했다.",
+  "운전자는 캐나다 공군 대령, 러셀 윌리엄스.",
+  "그는 실종과 아무 관련이 없으며 자발적으로 협조한다고 말한다.",
+  "그의 침착한 말 아래 감춰진 진실을 찾아라.",
+  "실제 수사 기록을 바탕으로 한 비그래픽 드라마 재구성입니다.",
 ];
 
 export function CaseBriefing() {
@@ -96,7 +96,7 @@ export function CaseBriefing() {
           </div>
         ) : (
           <div>
-            <p className="mb-8 text-[0.65rem] font-bold tracking-[0.32em] text-[#9b1f27]">CONFIDENTIAL · 2003</p>
+            <p className="mb-8 text-[0.65rem] font-bold tracking-[0.32em] text-[#9b1f27]">CONFIDENTIAL · 2010</p>
             <p className="min-h-32 text-2xl font-medium leading-[1.65] tracking-[-0.025em] text-[#e8e6df] sm:text-4xl sm:leading-[1.55]">
               {currentLine.slice(0, characterIndex)}
               {!isLineComplete ? <span className="briefing-cursor" aria-hidden /> : null}

@@ -74,16 +74,22 @@
   width: min(18rem, 44vw);
   border: 1px solid rgb(255 255 255 / 10%);
   background: rgb(7 9 8 / 72%);
-  padding: 0.8rem 0.9rem;
+  max-height: min(36vh, 19rem);
+  padding: 0.75rem 0.35rem 0.75rem 0.85rem;
   box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 28%);
   backdrop-filter: blur(7px);
   color: rgb(231 229 220 / 78%);
 }
-.caseMemo > p { margin-bottom: 0.55rem; color: #a58a55; font-size: 0.54rem; font-weight: 900; letter-spacing: 0.22em; }
-.caseMemo dl { display: grid; gap: 0.4rem; }
-.caseMemo dl div { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.45rem; font-size: 0.61rem; line-height: 1.45; }
-.caseMemo dt { color: rgb(255 255 255 / 35%); }
-.caseMemo dd { color: rgb(242 240 232 / 74%); }
+.memoHeading { display: flex; align-items: center; justify-content: space-between; padding-right: 0.55rem; }
+.memoHeading span { color: #a58a55; font-size: 0.54rem; font-weight: 900; letter-spacing: 0.22em; }
+.memoHeading small { color: rgb(255 255 255 / 28%); font-size: 0.5rem; }
+.memoDisclaimer { margin: 0.5rem 0.55rem 0 0; color: rgb(255 255 255 / 34%); font-size: 0.48rem; line-height: 1.45; }
+.memoScroll { max-height: calc(min(36vh, 19rem) - 3.5rem); margin-top: 0.55rem; overflow-y: auto; padding-right: 0.55rem; scrollbar-color: rgb(165 138 85 / 45%) transparent; scrollbar-width: thin; }
+.memoSection + .memoSection { margin-top: 0.75rem; border-top: 1px solid rgb(255 255 255 / 7%); padding-top: 0.65rem; }
+.memoSection h2 { color: rgb(236 215 166 / 78%); font-size: 0.58rem; font-weight: 850; letter-spacing: 0.08em; }
+.memoSection ul { margin-top: 0.35rem; display: grid; gap: 0.3rem; }
+.memoSection li { position: relative; padding-left: 0.65rem; color: rgb(242 240 232 / 68%); font-size: 0.56rem; line-height: 1.5; }
+.memoSection li::before { content: "·"; position: absolute; left: 0; color: #8f7544; }
 
 .dialogueWrap { position: absolute; z-index: 3; right: 0; bottom: 0; left: 0; padding: 0 1rem 1.1rem; }
 .thinkingCaption { margin: 0 auto 0.55rem; width: fit-content; color: rgb(238 236 226 / 58%); font-size: 0.7rem; font-style: italic; text-shadow: 0 2px 10px black; }
@@ -191,7 +197,7 @@
 
 @media (max-width: 540px) {
   .caseMemo { top: 25%; width: 12.5rem; padding: 0.65rem; }
-  .caseMemo dl div { grid-template-columns: 3.6rem 1fr; font-size: 0.55rem; }
+  .memoSection li { font-size: 0.52rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -6,7 +6,7 @@ type TypingIndicatorProps = {
 
 export function TypingIndicator({ sender = "SIBLING" }: TypingIndicatorProps) {
   const isMom = sender === "MOM";
-  const name = isMom ? "수사반장" : "용의자 제임스 밀러";
+  const name = isMom ? "수사반장" : "용의자 러셀 윌리엄스";
   const subject = isMom ? "수사반장이" : "용의자가";
 
   return (

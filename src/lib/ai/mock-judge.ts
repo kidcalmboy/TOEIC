@@ -2,7 +2,7 @@ import type { JudgeRequest } from "@/lib/ai/judge-schemas";
 import type { JudgeScore, JudgeVerdict } from "@/types/judge";
 import type { Message, MessageSender } from "@/types/message";
 
-const CONFESSION_PATTERN = /(?:제가|내가).*(?:마이클).*(?:죽였|때렸|내리쳤)|(?:마이클).*(?:제가|내가).*(?:죽였|때렸|내리쳤)|제가\s*범인/;
+const CONFESSION_PATTERN = /(?:제가|내가).*(?:제시카|로이드).*(?:죽였|살해)|(?:제시카|로이드).*(?:제가|내가).*(?:죽였|살해)|제가\s*범인/;
 const GIVE_UP_PATTERN = /(?:심문|수사).*(?:포기|그만)|더\s*이상\s*못하겠/;
 
 function clamp(value: number, min = 0, max = 100) {
@@ -65,30 +65,30 @@ export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict
   const siblingText = normalize(siblingMessages.map((message) => message.content).join(" "));
   const confessed = CONFESSION_PATTERN.test(siblingText);
   const gaveUp = GIVE_UP_PATTERN.test(normalize(playerMessages.at(-1)?.content ?? ""));
-  const evidenceCount = ["9시 26분", "마이클", "횡령", "손전등"].filter((term) =>
+  const evidenceCount = ["타이어", "패스파인더", "트위드", "신발", "제시카"].filter((term) =>
     playerText.includes(term),
   ).length;
-  const rapportSignals = ["이해", "솔직", "힘들", "억울", "당신 입장", "기회"].filter((term) =>
+  const rapportSignals = ["이해", "솔직", "힘들", "당신 입장", "기회", "도와", "명예", "진실"].filter((term) =>
     playerText.includes(term),
   ).length;
   const hostileSignals = ["닥쳐", "거짓말쟁이", "범인 확실", "감옥", "협박"].filter((term) =>
     playerText.includes(term),
   ).length;
-  const motiveSignals = ["배신", "분노", "폭로", "두려", "실수"].filter((term) =>
+  const motiveSignals = ["통제", "평판", "명예", "두려", "가족"].filter((term) =>
     playerText.includes(term),
   ).length;
-  const rapportLevel = clamp(18 + rapportSignals * 18 - hostileSignals * 20, 0, 90);
-  const anxietyLevel = confessed ? 100 : clamp(16 + evidenceCount * 20 + motiveSignals * 10, 0, 95);
+  const rapportLevel = clamp(24 + rapportSignals * 20 - hostileSignals * 20, 0, 95);
+  const anxietyLevel = confessed ? 100 : clamp(20 + evidenceCount * 24 + motiveSignals * 10, 0, 98);
   const resistanceLevel = confessed
     ? 0
-    : clamp(72 + hostileSignals * 15 - rapportSignals * 12 - evidenceCount * 8, 8, 100);
+    : clamp(66 + hostileSignals * 15 - rapportSignals * 15 - evidenceCount * 11, 5, 100);
   const confessionLevel = confessed
     ? 100
-    : clamp(6 + evidenceCount * 14 + motiveSignals * 8 + rapportLevel / 5 - resistanceLevel / 8, 0, 92);
+    : clamp(10 + evidenceCount * 18 + motiveSignals * 9 + rapportLevel / 4 - resistanceLevel / 10, 0, 95);
   const battleState = confessed ? "PLAYER_WIN" : gaveUp ? "SIBLING_WIN" : "CONTINUE";
 
   const reason = confessed
-    ? "용의자가 마이클을 죽게 한 사실을 명확하게 자백했다."
+    ? "용의자가 제시카 로이드 살해를 명확하게 자백했다."
     : gaveUp
       ? "수사관이 심문을 포기했다."
       : evidenceCount > 0

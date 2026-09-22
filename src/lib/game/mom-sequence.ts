@@ -21,14 +21,11 @@ const COMMON_ENTRANCE: MomSequenceCue[] = [
 ];
 
 const PLAYER_WIN_SEQUENCE: MomSequenceCue[] = [
-  ...COMMON_ENTRANCE,
   {
-    sender: "MOM",
-    content: "자백을 확보했다. 이 사건은 종결하지.",
-    delay: 950,
+    sender: "SYSTEM",
+    content: "러셀은 긴 침묵 끝에 고개를 숙인다.",
+    delay: 700,
   },
-  { sender: "SIBLING", content: "...제가 마이클을 죽였습니다.", delay: 750 },
-  { sender: "SIBLING", content: "폭로하겠다는 말을 듣고 순간적으로 손전등을 휘둘렀습니다.", delay: 600 },
 ];
 
 const SIBLING_WIN_SEQUENCE: MomSequenceCue[] = [

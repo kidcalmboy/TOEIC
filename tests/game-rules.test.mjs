@@ -106,7 +106,7 @@ test("등급 경계와 최종 결과를 안정적으로 계산한다", () => {
 test("엄마 시퀀스는 승패별 올바른 발화 순서를 가진다", () => {
   assert.deepEqual(
     getMomSequence("PLAYER_WIN").map((cue) => cue.sender),
-    ["SYSTEM", "MOM", "MOM", "SIBLING", "SIBLING"],
+    ["SYSTEM"],
   );
   assert.deepEqual(
     getMomSequence("SIBLING_WIN").map((cue) => cue.sender),
@@ -116,25 +116,36 @@ test("엄마 시퀀스는 승패별 올바른 발화 순서를 가진다", () =>
 });
 
 test("로컬 용의자는 마지막 질문의 의도에 맞춰 답한다", () => {
-  const base = [{ id: "s1", sender: "SIBLING", content: "밤 9시에 회사를 나왔습니다.", timestamp: 1 }];
+  const base = [{ id: "s1", sender: "SIBLING", content: "조사에 협조하겠습니다.", timestamp: 1 }];
   const ask = (content) => createMockSiblingReply([
     ...base,
     { id: `p_${content}`, sender: "PLAYER", content, timestamp: 2 },
   ])[0];
 
-  assert.match(ask("당신 이름과 나이는?"), /제임스 밀러.*서른여덟/);
-  assert.match(ask("마이클과 어떤 관계였죠?"), /동료|함께 일한/);
-  assert.match(ask("퇴근한 뒤 어디로 갔습니까?"), /집으로/);
-  assert.match(ask("왜 9시를 그렇게 정확히 기억하죠?"), /차 시계/);
+  assert.match(ask("당신 이름과 직업은?"), /러셀 윌리엄스.*공군 대령/);
+  assert.match(ask("왜 여기서 조사받고 있죠?"), /제시카 로이드.*실종/);
+  assert.match(ask("현장 타이어 자국이 당신 차와 같죠?"), /타이어|무늬|제 차/);
+  assert.match(ask("트위드 도로를 자주 지났습니까?"), /도로|이용/);
 });
 
 test("로컬 용의자는 이미 인정한 사실을 다음 답변에서도 유지한다", () => {
   const response = createMockSiblingReply([
-    { id: "s1", sender: "SIBLING", content: "돌아가지 않았습니다.", timestamp: 1 },
-    { id: "p1", sender: "PLAYER", content: "9시 26분에 회사로 돌아왔죠?", timestamp: 2 },
-    { id: "s2", sender: "SIBLING", content: "회사에 잠깐 돌아간 건 맞습니다.", timestamp: 3 },
-    { id: "p2", sender: "PLAYER", content: "그 뒤에는 어디로 갔습니까?", timestamp: 4 },
+    { id: "s1", sender: "SIBLING", content: "관련이 없습니다.", timestamp: 1 },
+    { id: "p1", sender: "PLAYER", content: "패스파인더가 당신 차죠?", timestamp: 2 },
+    { id: "s2", sender: "SIBLING", content: "닛산 패스파인더를 운전합니다.", timestamp: 3 },
+    { id: "p2", sender: "PLAYER", content: "현장 타이어 자국도 같은 무늬입니다.", timestamp: 4 },
   ])[0];
 
-  assert.match(response, /회사에 잠깐 들른 뒤 집/);
+  assert.match(response, /제 차|현장 자국/);
+});
+
+test("정확한 사실 두 개와 공감 질문이면 낮은 난이도로 자백한다", () => {
+  const response = createMockSiblingReply([
+    { id: "s1", sender: "SIBLING", content: "관련이 없습니다.", timestamp: 1 },
+    { id: "p1", sender: "PLAYER", content: "패스파인더 타이어가 현장 자국과 같습니다.", timestamp: 2 },
+    { id: "s2", sender: "SIBLING", content: "제 차라고 단정할 수 없습니다.", timestamp: 3 },
+    { id: "p2", sender: "PLAYER", content: "제시카를 찾게 도와주세요. 지금 진실을 말할 기회입니다.", timestamp: 4 },
+  ]).join(" ");
+
+  assert.match(response, /제가 제시카 로이드를 죽였습니다/);
 });

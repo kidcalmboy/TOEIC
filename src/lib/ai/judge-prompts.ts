@@ -17,9 +17,9 @@ export const JUDGE_SYSTEM_PROMPT = `너는 심문 추리 게임 「자백」의 
 - 이전 턴보다 압박이 약해져도 누적된 심리 압박을 고려해 급격히 떨어뜨리지 않는다.
 
 종료 원칙:
-- 대부분의 턴은 CONTINUE다.
-- 용의자가 회사 재입실이나 말다툼만 인정한 것은 자백이 아니므로 CONTINUE다.
-- 용의자가 자신이 마이클을 때려 죽게 했다는 범행 사실을 명확히 인정했을 때만 PLAYER_WIN이며 confessionLevel은 100이다.
+- 대부분의 턴은 CONTINUE지만, 공개 메모의 정확한 사실을 짚으면 첫 턴부터 anxietyLevel을 눈에 띄게 올린다.
+- 차량·이동 경로·현장 흔적만 인정한 것은 자백이 아니므로 CONTINUE다.
+- 용의자가 자신이 제시카 로이드를 살해했다고 명확히 인정했을 때만 PLAYER_WIN이며 confessionLevel은 100이다.
 - 수사관이 명시적으로 심문을 포기한 경우에만 SIBLING_WIN이다.
 - 의심스럽거나 말문이 막힌 듯한 반응만으로 승리를 선언하지 않는다.
 - 분석 과정이나 숨은 추론은 출력하지 말고, 짧고 공개 가능한 판정 이유만 제공한다.
@@ -27,6 +27,8 @@ export const JUDGE_SYSTEM_PROMPT = `너는 심문 추리 게임 「자백」의 
 
 사건 개요: ${COURT_CASE.summary}
 용의자의 최초 주장: ${COURT_CASE.testimony}
+수사관의 공개 사건 메모:
+${COURT_CASE.publicDossier.flatMap((section) => section.items.map((item) => `- [${section.title}] ${item}`)).join("\n")}
 숨은 사건 진실(판정에만 사용하며 플레이어에게 공개하지 않음):
 ${COURT_CASE.hiddenFacts.map((fact) => `- ${fact.detail}`).join("\n")}`;
 

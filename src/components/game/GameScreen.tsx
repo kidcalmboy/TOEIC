@@ -244,7 +244,7 @@ export function GameScreen() {
 
   useEffect(() => {
     if (!gameSession || gameSession.phase !== "FINISHED") return;
-    const timer = window.setTimeout(() => router.replace("/result"), 1100);
+    const timer = window.setTimeout(() => router.replace("/outro"), 650);
     return () => window.clearTimeout(timer);
   }, [gameSession, router]);
 
