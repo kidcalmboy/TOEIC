@@ -201,3 +201,15 @@ test("기록을 보라는 답변도 비응답으로 감지한다", () => {
   assert.equal(isNonAnsweringResponse("수사 자료를 참고하십시오."), true);
   assert.equal(isNonAnsweringResponse("그날도 해가 진 뒤 트위드 쪽을 지났습니다."), false);
 });
+
+test("대화 종료 발언에는 사람처럼 인사하고 결백 주장을 덧붙인다", () => {
+  const base = [{ id: "s1", sender: "SIBLING", content: "질문에 답하겠습니다.", timestamp: 1 }];
+  for (const content of ["그래 가봐.", "오늘은 여기까지입니다. 수고했어요.", "알겠습니다."]) {
+    const response = createMockSiblingReply([
+      ...base,
+      { id: `p_${content}`, sender: "PLAYER", content, timestamp: 2 },
+    ]).join(" ");
+    assert.match(response, /수고|알겠습니다|관계없습니다|해치지 않았습니다/);
+    assert.doesNotMatch(response, /더 이상.*말씀|곤란|기록에/);
+  }
+});

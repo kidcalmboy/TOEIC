@@ -49,7 +49,13 @@ export function createMockSiblingReply(messages: Message[]) {
   const admittedRoute = /그 도로를 이용|그 길을 지났|트위드.*지났/.test(answers);
   const contradictionPressure = /방금|아까|말이 다르|모순|인정했|그런데|그럼 왜/.test(content);
   const closingQuestion = /말해|인정|자백|끝낼|찾게|어디 있|무슨 짓|죽였|살해/.test(content);
+  const conversationalClosing = /(?:그래|그럼|이제)?\s*(?:가봐|가 보세요|가도 돼|돌아가|나가봐)|오늘은 여기까지|심문.*(?:끝|종료)|(?:네|그래|알겠어|알겠습니다)[,.! ]*$|수고(?:했|하셨|하세요|하십시오)|고마워|감사합니다|됐어.*가/.test(content);
 
+  if (conversationalClosing) {
+    return factCount >= 2
+      ? ["알겠습니다. 다만 제가 말씀드린 대로 제시카를 해치지는 않았습니다. 필요하면 다시 오겠습니다."]
+      : ["네, 수고하십시오. 말씀드린 대로 저는 이 사건과 관계없습니다."];
+  }
   if (/닥쳐|쓰레기|살인마|거짓말쟁이/.test(content)) return ["대령 계급이 제 말을 진실로 만들진 않겠죠. 그래도 그날 트위드 쪽을 운전한 것까지 부정하진 않겠습니다."];
   if (/이름|누구|신원|소개/.test(content)) return ["러셀 윌리엄스입니다. 캐나다 공군 대령이고 트렌턴 기지를 지휘하고 있습니다."];
   if (/직업|무슨 일|업무|계급|군인/.test(content)) return ["공군 대령입니다. 기지 운영을 책임집니다."];
