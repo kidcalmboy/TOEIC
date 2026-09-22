@@ -139,7 +139,7 @@ test("로컬 용의자는 이미 인정한 사실을 다음 답변에서도 유�
   assert.match(response, /제 차|현장 자국/);
 });
 
-test("정확한 사실 두 개와 공감 질문이면 낮은 난이도로 자백한다", () => {
+test("사실 두 개와 공감만으로는 곧바로 자백하지 않는다", () => {
   const response = createMockSiblingReply([
     { id: "s1", sender: "SIBLING", content: "관련이 없습니다.", timestamp: 1 },
     { id: "p1", sender: "PLAYER", content: "패스파인더 타이어가 현장 자국과 같습니다.", timestamp: 2 },
@@ -147,5 +147,32 @@ test("정확한 사실 두 개와 공감 질문이면 낮은 난이도로 자백
     { id: "p2", sender: "PLAYER", content: "제시카를 찾게 도와주세요. 지금 진실을 말할 기회입니다.", timestamp: 4 },
   ]).join(" ");
 
+  assert.doesNotMatch(response, /제가 제시카 로이드를 죽였습니다/);
+});
+
+test("부분 인정 두 개와 세 사실의 모순을 압박하면 자백한다", () => {
+  const response = createMockSiblingReply([
+    { id: "s1", sender: "SIBLING", content: "관련이 없습니다.", timestamp: 1 },
+    { id: "p1", sender: "PLAYER", content: "닛산 패스파인더가 당신 차죠?", timestamp: 2 },
+    { id: "s2", sender: "SIBLING", content: "닛산 패스파인더를 운전합니다.", timestamp: 3 },
+    { id: "p2", sender: "PLAYER", content: "트위드 도로를 이용했죠?", timestamp: 4 },
+    { id: "s3", sender: "SIBLING", content: "그 도로를 이용한 적은 있습니다.", timestamp: 5 },
+    { id: "p3", sender: "PLAYER", content: "현장 타이어 자국도 당신 차와 같습니다.", timestamp: 6 },
+    { id: "s4", sender: "SIBLING", content: "제 차라고 단정할 수 없습니다.", timestamp: 7 },
+    { id: "p4", sender: "PLAYER", content: "방금 차와 이동 경로를 인정했습니다. 제시카를 찾게 진실을 말하세요. 당신이 죽였죠?", timestamp: 8 },
+  ]).join(" ");
+
   assert.match(response, /제가 제시카 로이드를 죽였습니다/);
+});
+
+test("압박이 쌓여도 마지막 질문이 신원이면 신원에 답한다", () => {
+  const response = createMockSiblingReply([
+    { id: "s1", sender: "SIBLING", content: "관련이 없습니다.", timestamp: 1 },
+    { id: "p1", sender: "PLAYER", content: "패스파인더 타이어와 트위드 도로, 신발 자국이 모두 당신을 가리킵니다.", timestamp: 2 },
+    { id: "s2", sender: "SIBLING", content: "정황일 뿐입니다.", timestamp: 3 },
+    { id: "p2", sender: "PLAYER", content: "당신 이름과 직업은?", timestamp: 4 },
+  ]).join(" ");
+
+  assert.match(response, /러셀 윌리엄스.*공군 대령/);
+  assert.doesNotMatch(response, /죽였습니다/);
 });

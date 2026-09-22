@@ -32,12 +32,15 @@ export function CaseOutro() {
   const audioContextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
-    const auth = readAuthSession();
-    const game = readGameSession();
-    if (!auth) return router.replace("/login");
-    if (!game || game.playerId !== auth.user.id) return router.replace("/intro");
-    if (game.phase !== "FINISHED") return router.replace("/game");
-    setLines(game.status === "PLAYER_WIN" ? solvedLines : unresolvedLines);
+    const timer = window.setTimeout(() => {
+      const auth = readAuthSession();
+      const game = readGameSession();
+      if (!auth) return router.replace("/login");
+      if (!game || game.playerId !== auth.user.id) return router.replace("/intro");
+      if (game.phase !== "FINISHED") return router.replace("/game");
+      setLines(game.status === "PLAYER_WIN" ? solvedLines : unresolvedLines);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [router]);
 
   const currentLine = lines?.[lineIndex] ?? "";

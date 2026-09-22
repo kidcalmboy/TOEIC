@@ -58,44 +58,44 @@ export function IntroScreen() {
   return (
     <main className="intro-canvas min-h-dvh px-5 py-6 sm:py-10">
       <div className="mx-auto flex min-h-[calc(100dvh-3rem)] w-full max-w-5xl items-center justify-center sm:min-h-[calc(100dvh-5rem)]">
-        <section className="relative w-full overflow-hidden rounded-[2rem] border border-white/75 bg-white/90 shadow-[0_30px_90px_rgba(37,55,67,0.14)] backdrop-blur">
+        <section className="intro-panel relative w-full overflow-hidden">
           <div aria-hidden className="intro-glow" />
 
-          <header className="relative flex items-center justify-between border-b border-[#e5ebee] px-6 py-5 sm:px-9">
+          <header className="relative flex items-center justify-between border-b border-white/10 px-6 py-5 sm:px-9">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-[#8f2228] font-black text-white">白</span>
+              <span className="auth-case-mark flex size-10 items-center justify-center text-xs font-black text-white">01</span>
               <div>
-                <p className="text-sm font-black tracking-[-0.02em] text-[#26343c]">자백</p>
-                <p className="text-[0.68rem] font-bold tracking-[0.14em] text-[#81919a]">INTERROGATION GAME</p>
+                <p className="text-sm font-black tracking-[-0.02em] text-white/90">자백</p>
+                <p className="text-[0.68rem] font-bold tracking-[0.14em] text-white/35">BEHAVIORAL INTERROGATION</p>
               </div>
             </div>
 
-            <button className="rounded-full bg-[#edf2f4] px-3 py-2 text-xs font-bold text-[#5b6d76] transition hover:bg-[#e2e9ec]" onClick={handleLogout} type="button">
+            <button className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-white/55 transition hover:bg-white/10" onClick={handleLogout} type="button">
               {authSession.user.nickname} · 나가기
             </button>
           </header>
 
           <div className="relative grid lg:grid-cols-[1fr_0.82fr]">
-            <div className="px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+            <div className="intro-dossier px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
               <p className="text-xs font-black tracking-[0.2em] text-[#8f2228]">{COURT_CASE.episode}</p>
-              <h1 className="mt-4 text-4xl font-black leading-[1.13] tracking-[-0.06em] text-[#202a30] sm:text-5xl">
+              <h1 className="mt-4 text-4xl font-black leading-[1.13] tracking-[-0.06em] text-[#ece8df] sm:text-5xl">
                 {COURT_CASE.title}
                 <br />진실을 말하게 하라.
               </h1>
 
-              <p className="mt-6 max-w-lg text-[0.95rem] font-medium leading-7 text-[#5f717b] sm:text-base">
+              <p className="mt-6 max-w-lg text-[0.95rem] font-medium leading-7 text-white/48 sm:text-base">
                 {COURT_CASE.summary}
               </p>
-              <p className="mt-3 text-[0.95rem] font-extrabold text-[#354852] sm:text-base">
-                증거 목록 없이 대화와 행동만으로 자백을 받아내세요.
+              <p className="mt-3 text-[0.95rem] font-extrabold text-[#b99a63] sm:text-base">
+                사실을 연결하고, 부분 인정을 끌어내 마지막 모순을 압박하세요.
               </p>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-3 lg:max-w-2xl">
                 {rules.map((rule) => (
-                  <div className="rounded-2xl border border-[#e3e9ec] bg-[#f8fafb] p-4" key={rule.title}>
-                    <span className="flex size-7 items-center justify-center rounded-lg bg-[#e7eef1] text-xs font-black text-[#465b66]">{rule.icon}</span>
-                    <p className="mt-3 text-sm font-extrabold text-[#2c3a42]">{rule.title}</p>
-                    <p className="mt-1 text-xs font-medium leading-5 text-[#7a8991]">{rule.detail}</p>
+                  <div className="intro-rule p-4" key={rule.title}>
+                    <span className="flex size-7 items-center justify-center border border-[#8c7042] bg-[#a68a55]/10 text-xs font-black text-[#b99a63]">{rule.icon}</span>
+                    <p className="mt-3 text-sm font-extrabold text-white/82">{rule.title}</p>
+                    <p className="mt-1 text-xs font-medium leading-5 text-white/38">{rule.detail}</p>
                   </div>
                 ))}
               </div>
@@ -106,17 +106,12 @@ export function IntroScreen() {
               </button>
             </div>
 
-            <div className="relative hidden min-h-[570px] items-center justify-center overflow-hidden bg-[#31221d] p-10 lg:flex">
-              <div aria-hidden className="intro-phone-orb" />
-              <div className="relative w-full max-w-[340px] rounded-xl border-4 border-[#b99c58] bg-[#e8dcc1] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.35)]">
-                <p className="mb-5 text-center text-xs font-black tracking-[0.18em] text-[#6c512c]">SUSPECT STATEMENT</p>
-                <div className="space-y-3">
-                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">밤 9시에 회사를 나왔습니다.</div>
-                  <div className="rounded-lg border border-[#d3c39f] bg-[#fffaf0] px-4 py-3 text-sm font-semibold leading-5 text-[#3b3022] shadow-sm">제시카의 실종과 저는 무관합니다.</div>
-                  <div className="rounded-lg bg-[#8f2228] px-4 py-3 text-sm font-black leading-6 text-white shadow-lg">왜 시간을 그렇게 정확히 기억하죠?</div>
-                  <div className="rounded-lg border-2 border-[#ad8439] bg-white px-4 py-3 text-sm font-bold leading-5 text-[#392d1d]">그가 입술을 깨물며 시선을 피한다.</div>
-                </div>
-                <div className="mt-7 text-center text-xs font-black text-[#755a30]">진실은 말 사이에 숨어 있다.</div>
+            <div className="intro-suspect relative hidden min-h-[570px] overflow-hidden p-10 lg:flex lg:items-end">
+              <div className="intro-suspect-overlay" aria-hidden />
+              <div className="relative w-full border-l-2 border-[#9b252b] bg-black/55 p-5 backdrop-blur-sm">
+                <div className="flex items-center justify-between text-[0.62rem] font-black tracking-[0.16em] text-white/36"><span>SUBJECT 01</span><span>REC ●</span></div>
+                <p className="mt-4 text-xl font-bold leading-8 text-white/90">“제시카 로이드의 실종과<br />저는 아무 관련이 없습니다.”</p>
+                <p className="mt-4 text-xs font-semibold tracking-[0.1em] text-[#b99a63]">관찰 · 질문 전 호흡이 길어진다</p>
               </div>
             </div>
           </div>

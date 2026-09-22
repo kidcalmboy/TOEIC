@@ -45,6 +45,7 @@ function createGeminiProvider(apiKey: string): SiblingProvider {
             config: {
               abortSignal: AbortSignal.timeout(3_500),
               systemInstruction: SIBLING_SYSTEM_PROMPT,
+              temperature: 0.45,
               maxOutputTokens: 180,
               responseMimeType: "application/json",
               responseJsonSchema: siblingResponseJsonSchema,

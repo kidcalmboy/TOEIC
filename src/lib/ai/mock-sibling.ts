@@ -34,26 +34,38 @@ export function createMockSiblingReply(messages: Message[]) {
   const content = players.at(-1)?.content.toLowerCase().trim() ?? "";
   const fullInterrogation = players.map((message) => message.content.toLowerCase()).join(" ");
   const answers = suspectText(messages);
+  const lastSuspectAnswer = [...messages].reverse().find((message) => message.sender === "SIBLING")?.content ?? "";
   const factCount = FACT_PATTERNS.filter((pattern) => pattern.test(fullInterrogation)).length;
   const currentFact = FACT_PATTERNS.some((pattern) => pattern.test(content));
   const hasRapport = /이해|솔직|기회|당신 입장|끝낼|가족|명예|도와|찾게|협조|진실/.test(fullInterrogation);
   const directAccusation = /죽였|살해|범인|당신이 한|네가 한/.test(fullInterrogation);
   const admittedVehicle = /제 차|패스파인더를 운전|그 길을 지난/.test(answers);
+  const admittedRoute = /그 도로를 이용|그 길을 지났|트위드.*지났/.test(answers);
+  const contradictionPressure = /방금|아까|말이 다르|모순|인정했|그런데|그럼 왜/.test(content);
+  const closingQuestion = /말해|인정|자백|끝낼|찾게|어디 있|무슨 짓|죽였|살해/.test(content);
 
-  if ((factCount >= 2 && hasRapport) || (factCount >= 3 && directAccusation)) {
-    return ["...더는 부인할 수 없습니다.", "제가 제시카 로이드를 죽였습니다. 제시카가 있는 곳을 알려드리겠습니다."];
-  }
   if (/닥쳐|쓰레기|살인마|거짓말쟁이/.test(content)) return ["그런 식이라면 더는 답하지 않겠습니다."];
   if (/이름|누구|신원|소개/.test(content)) return ["러셀 윌리엄스입니다. 캐나다 공군 대령이고 트렌턴 기지를 지휘하고 있습니다."];
   if (/직업|무슨 일|업무|계급|군인/.test(content)) return ["공군 대령입니다. 기지 운영을 책임집니다."];
   if (/왜 여기|왜 조사|무슨 사건|무슨 일/.test(content)) return ["제시카 로이드의 실종을 조사하는 것으로 압니다. 저는 자발적으로 협조하러 왔습니다."];
+  if (/그게 무슨|무슨 뜻|왜 그렇게|방금.*무슨|그 말/.test(content)) {
+    if (/도로|길/.test(lastSuspectAnswer)) return ["그 길을 운전한 적은 있다는 뜻입니다. 그날 제시카의 집에 갔다는 말은 아닙니다."];
+    if (/차|패스파인더|타이어/.test(lastSuspectAnswer)) return ["차량 소유는 인정하지만 현장에 있었다는 뜻은 아닙니다."];
+    return ["방금 말씀드린 범위 그대로입니다. 어느 부분을 다시 묻는 겁니까?"];
+  }
+  if (closingQuestion && admittedVehicle && admittedRoute && contradictionPressure && factCount >= 3 && hasRapport) {
+    return ["...제가 한 말로도 더는 설명할 수 없다는 걸 압니다.", "제가 제시카 로이드를 죽였습니다. 제시카가 있는 곳을 알려드리겠습니다."];
+  }
+  if (closingQuestion && factCount >= 4 && (admittedVehicle || admittedRoute) && directAccusation) {
+    return ["...더는 부인할 수 없습니다.", "제가 제시카 로이드를 죽였습니다. 제시카가 있는 곳을 알려드리겠습니다."];
+  }
   if (/제시카|로이드|피해자|아는 사이|관계/.test(content)) return ["...개인적으로 아는 사이는 아닙니다. 이름은 실종 보도로 알았습니다."];
   if (/타이어|무늬|자국/.test(content)) return [admittedVehicle ? "...제 차 타이어가 현장 자국과 같다는 말씀입니까?" : "...그런 무늬가 흔하진 않겠지만, 그것만으로 제 차라고 할 수는 없습니다."];
   if (/패스파인더|닛산|차량|자동차/.test(content)) return ["...닛산 패스파인더를 운전합니다. 하지만 차종이 같다는 것이 범죄를 뜻하진 않습니다."];
   if (/트위드|트렌턴|이동 경로|도로|지나/.test(content)) return ["...기지와 집을 오가며 그 도로를 이용한 적은 있습니다. 정확한 날짜는 기억나지 않습니다."];
   if (/신발|부츠|발자국|감식/.test(content)) return ["...제 신발을 확인하겠다는 겁니까? 영장이 필요하다면 절차대로 하십시오."];
   if (/평판|명예|지휘관|대령|가족/.test(content)) return ["제 경력과 가족이 이 일로 무너질 수 있다는 건 압니다. 그래서 더 신중히 답하는 겁니다."];
-  if (/죽였|살해|범인|당신이 한|네가 한/.test(content)) return [factCount >= 2 ? "...우연으로만 보기 어렵다는 건 압니다. 하지만 그 말을 지금은 할 수 없습니다." : "아닙니다. 근거 없이 그렇게 단정하지 마십시오."];
+  if (/죽였|살해|범인|당신이 한|네가 한/.test(content)) return [factCount >= 2 ? "...정황이 절 가리킨다는 건 압니다. 그래도 살인을 인정할 수는 없습니다." : "아닙니다. 근거 없이 그렇게 단정하지 마십시오."];
   if (/이해|솔직|기회|당신 입장|끝낼|도와|협조|진실/.test(content)) return [currentFact || factCount > 0 ? "...제가 그 길을 지났다는 사실부터 말씀드리겠습니다. 하지만 시간을 좀 주십시오." : "차분히 질문하시면 제가 아는 범위에서 답하겠습니다."];
   if (/왜|어째서|이유/.test(content)) return ["무엇에 대한 이유를 묻는지 구체적으로 말씀해 주십시오."];
   if (currentFact) return ["...그 사실을 어디서 확인하셨습니까?"];
