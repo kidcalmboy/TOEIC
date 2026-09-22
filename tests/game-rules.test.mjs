@@ -176,3 +176,22 @@ test("압박이 쌓여도 마지막 질문이 신원이면 신원에 답한다",
   assert.match(response, /러셀 윌리엄스.*공군 대령/);
   assert.doesNotMatch(response, /죽였습니다/);
 });
+
+test("용의자는 답변 거부로 장면을 멈추지 않고 새 정보를 흘린다", () => {
+  const base = [{ id: "s1", sender: "SIBLING", content: "관련이 없습니다.", timestamp: 1 }];
+  const questions = [
+    "이 거짓말쟁이, 대답해.",
+    "신발 감식에 협조할 겁니까?",
+    "왜 그랬습니까?",
+    "아무튼 수상하네요.",
+  ];
+  const responses = questions.map((content, index) => createMockSiblingReply([
+    ...base,
+    { id: `p${index}`, sender: "PLAYER", content, timestamp: index + 2 },
+  ]).join(" "));
+
+  for (const response of responses) {
+    assert.doesNotMatch(response, /곤란|말씀드리기 어렵|더 할 말|답하지 않|기억나지 않|노코멘트/);
+    assert.match(response, /트위드|부츠|신발|운전|집/);
+  }
+});

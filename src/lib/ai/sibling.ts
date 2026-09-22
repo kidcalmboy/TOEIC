@@ -17,6 +17,13 @@ type SiblingProvider = {
   generate(request: SiblingRequest): Promise<SiblingResponse>;
 };
 
+const STALLING_PATTERN = /곤란|말씀드리기 어렵|말하기 어렵|더 (?:이상 )?할 말|답하지 않|대답하지 않|기억나지 않|노코멘트|변호사.*없이.*말/;
+
+function replaceStallingResponse(request: SiblingRequest, response: SiblingResponse) {
+  if (!response.messages.some((message) => STALLING_PATTERN.test(message))) return response;
+  return { messages: createMockSiblingReply(request.messages) };
+}
+
 const mockProvider: SiblingProvider = {
   async generate({ messages }) {
     return {
@@ -54,7 +61,7 @@ function createGeminiProvider(apiKey: string): SiblingProvider {
           if (!response.text) throw new Error("Gemini returned an empty sibling response");
           const parsed = parseSiblingResponse(JSON.parse(response.text) as unknown);
           if (!parsed) throw new Error("Sibling response failed schema validation");
-          return parsed;
+          return replaceStallingResponse(request, parsed);
         } catch (error) {
           lastError = error;
         }
