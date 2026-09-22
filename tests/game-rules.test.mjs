@@ -4,7 +4,7 @@ import {
   decideBattleOutcome,
 } from "../src/lib/game/outcome.ts";
 import { getMomSequence } from "../src/lib/game/mom-sequence.ts";
-import { createMockSiblingReply } from "../src/lib/ai/mock-sibling.ts";
+import { createMockSiblingReply, isNonAnsweringResponse } from "../src/lib/ai/mock-sibling.ts";
 import {
   calculateResultScores,
   createGameResult,
@@ -194,4 +194,10 @@ test("용의자는 답변 거부로 장면을 멈추지 않고 새 정보를 흘
     assert.doesNotMatch(response, /곤란|말씀드리기 어렵|더 할 말|답하지 않|기억나지 않|노코멘트/);
     assert.match(response, /트위드|부츠|신발|운전|집/);
   }
+});
+
+test("기록을 보라는 답변도 비응답으로 감지한다", () => {
+  assert.equal(isNonAnsweringResponse("그 내용은 이미 기록에 나와 있습니다."), true);
+  assert.equal(isNonAnsweringResponse("수사 자료를 참고하십시오."), true);
+  assert.equal(isNonAnsweringResponse("그날도 해가 진 뒤 트위드 쪽을 지났습니다."), false);
 });

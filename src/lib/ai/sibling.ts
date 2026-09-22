@@ -4,6 +4,7 @@ import { GoogleGenAI } from "@google/genai";
 import {
   createMockOpening,
   createMockSiblingReply,
+  isNonAnsweringResponse,
 } from "@/lib/ai/mock-sibling";
 import { buildSiblingInput, SIBLING_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import {
@@ -17,10 +18,8 @@ type SiblingProvider = {
   generate(request: SiblingRequest): Promise<SiblingResponse>;
 };
 
-const STALLING_PATTERN = /곤란|말씀드리기 어렵|말하기 어렵|더 (?:이상 )?할 말|답하지 않|대답하지 않|기억나지 않|노코멘트|변호사.*없이.*말/;
-
 function replaceStallingResponse(request: SiblingRequest, response: SiblingResponse) {
-  if (!response.messages.some((message) => STALLING_PATTERN.test(message))) return response;
+  if (!response.messages.some(isNonAnsweringResponse)) return response;
   return { messages: createMockSiblingReply(request.messages) };
 }
 

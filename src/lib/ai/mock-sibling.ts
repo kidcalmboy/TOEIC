@@ -25,6 +25,12 @@ const FACT_PATTERNS = [
   /제시카|로이드/,
 ];
 
+const NON_ANSWER_PATTERN = /곤란|말씀드리기 어렵|말하기 어렵|더 (?:이상 )?할 말|답하지 않|대답하지 않|기억나지 않|노코멘트|변호사.*없이.*말|(?:이미 )?기록에 (?:나와|있)|기록을 (?:보|참고)|자료를 (?:보|참고)/;
+
+export function isNonAnsweringResponse(content: string) {
+  return NON_ANSWER_PATTERN.test(content);
+}
+
 export function createMockOpening() {
   return ["제시카 로이드의 실종과 저는 아무 관련이 없습니다.", "도움이 된다면 질문에 답하겠습니다."];
 }
@@ -62,7 +68,7 @@ export function createMockSiblingReply(messages: Message[]) {
   if (/제시카|로이드|피해자|아는 사이|관계/.test(content)) return ["...개인적으로 아는 사이는 아닙니다. 이름은 실종 보도로 알았습니다."];
   if (/타이어|무늬|자국/.test(content)) return [admittedVehicle ? "...제 차 타이어가 현장 자국과 같다는 말씀입니까?" : "...그런 무늬가 흔하진 않겠지만, 그것만으로 제 차라고 할 수는 없습니다."];
   if (/패스파인더|닛산|차량|자동차/.test(content)) return ["...닛산 패스파인더를 운전합니다. 하지만 차종이 같다는 것이 범죄를 뜻하진 않습니다."];
-  if (/트위드|트렌턴|이동 경로|도로|지나/.test(content)) return ["...기지와 집을 오가며 그 도로를 이용한 적은 있습니다. 정확한 날짜는 기억나지 않습니다."];
+  if (/트위드|트렌턴|이동 경로|도로|지나/.test(content)) return ["...기지와 집을 오가며 그 도로를 이용했습니다. 그날도 해가 진 뒤 트위드 쪽을 지났습니다."];
   if (/신발|부츠|발자국|감식/.test(content)) return ["...제 신발까지 가져가겠다는 겁니까? 출근할 때 신던 부츠는 차 안에 있습니다."];
   if (/평판|명예|지휘관|대령|가족/.test(content)) return ["제 경력과 가족이 이 일로 무너질 수 있다는 건 압니다. 그래서 더 신중히 답하는 겁니다."];
   if (/죽였|살해|범인|당신이 한|네가 한/.test(content)) return [factCount >= 2 ? "...정황이 절 가리킨다는 건 압니다. 그래도 살인을 인정할 수는 없습니다." : "아닙니다. 근거 없이 그렇게 단정하지 마십시오."];
