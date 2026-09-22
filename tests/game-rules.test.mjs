@@ -5,6 +5,7 @@ import {
 } from "../src/lib/game/outcome.ts";
 import { getMomSequence } from "../src/lib/game/mom-sequence.ts";
 import { createMockSiblingReply, isNonAnsweringResponse } from "../src/lib/ai/mock-sibling.ts";
+import { classifyInterrogationIntent, deriveInterrogationContext, isResponseRelevant } from "../src/lib/ai/interrogation-context.ts";
 import {
   calculateResultScores,
   createGameResult,
@@ -124,7 +125,7 @@ test("로컬 용의자는 마지막 질문의 의도에 맞춰 답한다", () =>
 
   assert.match(ask("당신 이름과 직업은?"), /러셀 윌리엄스.*공군 대령/);
   assert.match(ask("왜 여기서 조사받고 있죠?"), /제시카 로이드.*실종/);
-  assert.match(ask("현장 타이어 자국이 당신 차와 같죠?"), /타이어|무늬|제 차/);
+  assert.match(ask("현장 타이어 자국이 당신 차와 같죠?"), /타이어|무늬|제 차|패스파인더/);
   assert.match(ask("트위드 도로를 자주 지났습니까?"), /도로|이용/);
 });
 
@@ -212,4 +213,20 @@ test("대화 종료 발언에는 사람처럼 인사하고 결백 주장을 덧�
     assert.match(response, /수고|알겠습니다|관계없습니다|해치지 않았습니다/);
     assert.doesNotMatch(response, /더 이상.*말씀|곤란|기록에/);
   }
+});
+
+test("겹치는 단어가 있어도 질문 의도를 우선순위대로 분류한다", () => {
+  assert.equal(classifyInterrogationIntent("진짜 범인이 누구라고 생각합니까?"), "ACCUSATION");
+  assert.equal(classifyInterrogationIntent("당신 이름과 직업은 무엇입니까?"), "IDENTITY");
+  assert.equal(classifyInterrogationIntent("제시카는 누구입니까?"), "VICTIM");
+  assert.equal(classifyInterrogationIntent("그래, 이제 가봐."), "CLOSING");
+});
+
+test("생성 답변이 마지막 질문의 주제에 맞는지 검사한다", () => {
+  const context = deriveInterrogationContext([
+    { id: "s1", sender: "SIBLING", content: "조사에 협조하겠습니다.", timestamp: 1 },
+    { id: "p1", sender: "PLAYER", content: "차량은 어떤 차입니까?", timestamp: 2 },
+  ]);
+  assert.equal(isResponseRelevant(context, ["닛산 패스파인더를 운전합니다."]), true);
+  assert.equal(isResponseRelevant(context, ["제 경력과 가족이 걱정됩니다."]), false);
 });

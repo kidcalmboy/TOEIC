@@ -6,7 +6,8 @@ import {
   createMockSiblingReply,
   isNonAnsweringResponse,
 } from "@/lib/ai/mock-sibling";
-import { buildSiblingInput, SIBLING_SYSTEM_PROMPT } from "@/lib/ai/prompts";
+import { deriveInterrogationContext, isResponseRelevant } from "@/lib/ai/interrogation-context";
+import { buildRepairInput, buildSiblingInput, SIBLING_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import {
   parseSiblingResponse,
   siblingResponseJsonSchema,
@@ -18,9 +19,9 @@ type SiblingProvider = {
   generate(request: SiblingRequest): Promise<SiblingResponse>;
 };
 
-function replaceStallingResponse(request: SiblingRequest, response: SiblingResponse) {
-  if (!response.messages.some(isNonAnsweringResponse)) return response;
-  return { messages: createMockSiblingReply(request.messages) };
+function isAcceptableResponse(request: SiblingRequest, response: SiblingResponse) {
+  return !response.messages.some(isNonAnsweringResponse) &&
+    isResponseRelevant(deriveInterrogationContext(request.messages), response.messages);
 }
 
 const mockProvider: SiblingProvider = {
@@ -45,22 +46,29 @@ function createGeminiProvider(apiKey: string): SiblingProvider {
 
       for (const model of models) {
         try {
-          const response = await client.models.generateContent({
-            model,
-            contents: buildSiblingInput(request.messages),
-            config: {
-              abortSignal: AbortSignal.timeout(3_500),
-              systemInstruction: SIBLING_SYSTEM_PROMPT,
-              temperature: 0.45,
-              maxOutputTokens: 180,
-              responseMimeType: "application/json",
-              responseJsonSchema: siblingResponseJsonSchema,
-            },
-          });
-          if (!response.text) throw new Error("Gemini returned an empty sibling response");
-          const parsed = parseSiblingResponse(JSON.parse(response.text) as unknown);
-          if (!parsed) throw new Error("Sibling response failed schema validation");
-          return replaceStallingResponse(request, parsed);
+          let input = buildSiblingInput(request.messages);
+          let rejected: string[] | null = null;
+          for (let attempt = 0; attempt < 2; attempt += 1) {
+            const response = await client.models.generateContent({
+              model,
+              contents: input,
+              config: {
+                abortSignal: AbortSignal.timeout(3_000),
+                systemInstruction: SIBLING_SYSTEM_PROMPT,
+                temperature: attempt === 0 ? 0.35 : 0.2,
+                maxOutputTokens: 180,
+                responseMimeType: "application/json",
+                responseJsonSchema: siblingResponseJsonSchema,
+              },
+            });
+            if (!response.text) throw new Error("Gemini returned an empty sibling response");
+            const parsed = parseSiblingResponse(JSON.parse(response.text) as unknown);
+            if (!parsed) throw new Error("Sibling response failed schema validation");
+            if (isAcceptableResponse(request, parsed)) return parsed;
+            rejected = parsed.messages;
+            input = buildRepairInput(request.messages, rejected);
+          }
+          if (rejected) lastError = new Error("Sibling response remained irrelevant after repair");
         } catch (error) {
           lastError = error;
         }

@@ -1,5 +1,6 @@
 import type { Message } from "@/types/message";
 import { COURT_CASE } from "@/lib/game/case";
+import { deriveInterrogationContext } from "@/lib/ai/interrogation-context";
 
 export const SIBLING_SYSTEM_PROMPT = `너는 실제 공개 수사 기록을 비그래픽하게 재구성한 심문 게임의 용의자 러셀 윌리엄스다.
 
@@ -66,6 +67,25 @@ export function buildSiblingInput(messages: Message[]) {
   const transcript = messages
     .map((message) => `${senderLabel[message.sender]}: ${message.content}`)
     .join("\n");
+  const context = deriveInterrogationContext(messages);
+  const state = {
+    lastIntent: context.intent,
+    lastPlayerStatement: context.latestPlayerText,
+    previousSuspectAnswer: context.latestSuspectText,
+    factsRaisedByInvestigator: context.factTopics,
+    admissions: {
+      ownsVehicle: context.admittedVehicle,
+      usedRoute: context.admittedRoute,
+      deniedKnowingVictim: context.deniedVictimRelationship,
+    },
+    rapportEstablished: context.hasRapport,
+    contradictionPressedNow: context.hasContradictionPressure,
+  };
 
-  return `아래 전체 심문 기록의 맥락을 유지하고 마지막 수사관 발언에 직접 반응하라. 먼저 질문인지 인사·대화 종료인지 구분하라. 인사·종료라면 실제 사람처럼 짧게 인사하고, 질문이라면 용의자 본인의 입장에서 답하라. 질문한 사실이 공개 메모에 있어도 기록을 언급하지 않는다. 부인하더라도 새로운 사실·감정·말실수 중 하나를 남기되, 인사·종료에는 억지 단서를 넣지 않는다. 상투적인 답변 거부 문구는 금지한다.\n\n${transcript}`;
+  return `아래 구조화된 현재 상태를 우선 기준으로 사용하라. lastIntent에 정확히 답하고, admissions가 true인 사실은 다시 부인하지 않는다. FOLLOW_UP이면 previousSuspectAnswer를 직접 설명한다. CLOSING이면 짧게 인사한다.\n\n현재 상태:\n${JSON.stringify(state, null, 2)}\n\n전체 심문 기록:\n${transcript}`;
+}
+
+export function buildRepairInput(messages: Message[], rejectedMessages: string[]) {
+  const context = deriveInterrogationContext(messages);
+  return `${buildSiblingInput(messages)}\n\n방금 만든 답변은 마지막 발언의 의도(${context.intent})에 맞지 않아 거절됐다.\n거절된 답변: ${rejectedMessages.join(" / ")}\n마지막 수사관 발언에 첫 문장부터 직접 반응하도록 완전히 다시 작성하라.`;
 }
