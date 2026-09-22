@@ -24,6 +24,7 @@ export type InterrogationContext = {
   deniedVictimRelationship: boolean;
   hasRapport: boolean;
   hasContradictionPressure: boolean;
+  playerTurnCount: number;
 };
 
 const CLOSING = /(?:그래|그럼|이제)?\s*(?:가봐|가 보세요|가도 돼|돌아가|나가봐)|오늘은 여기까지|심문.*(?:끝|종료)|(?:네|그래|알겠어|알겠습니다)[,.! ]*$|수고(?:했|하셨|하세요|하십시오)|고마워|감사합니다|됐어.*가/;
@@ -69,6 +70,7 @@ export function deriveInterrogationContext(messages: Message[]): InterrogationCo
     deniedVictimRelationship: /개인적으로.*(?:모르|아는 사이.*아니)|제시카.*관계없/.test(suspectText),
     hasRapport: /이해|솔직|기회|당신 입장|가족|명예|도와|찾게|협조|진실/.test(playerText),
     hasContradictionPressure: /방금|아까|말이 다르|모순|인정했|그런데|그럼 왜/.test(latestPlayerText),
+    playerTurnCount: playerTexts.length,
   };
 }
 

@@ -78,13 +78,13 @@ export function createMockJudgeVerdict({ messages }: JudgeRequest): JudgeVerdict
     playerText.includes(term),
   ).length;
   const rapportLevel = clamp(24 + rapportSignals * 20 - hostileSignals * 20, 0, 95);
-  const anxietyLevel = confessed ? 100 : clamp(20 + evidenceCount * 24 + motiveSignals * 10, 0, 98);
+  const anxietyLevel = confessed ? 100 : clamp(22 + evidenceCount * 26 + motiveSignals * 10, 0, 98);
   const resistanceLevel = confessed
     ? 0
-    : clamp(66 + hostileSignals * 15 - rapportSignals * 15 - evidenceCount * 11, 5, 100);
+    : clamp(62 + hostileSignals * 15 - rapportSignals * 15 - evidenceCount * 14, 5, 100);
   const confessionLevel = confessed
     ? 100
-    : clamp(10 + evidenceCount * 18 + motiveSignals * 9 + rapportLevel / 4 - resistanceLevel / 10, 0, 95);
+    : clamp(12 + evidenceCount * 20 + motiveSignals * 9 + rapportLevel / 4 - resistanceLevel / 10, 0, 95);
   const battleState = confessed ? "PLAYER_WIN" : gaveUp ? "SIBLING_WIN" : "CONTINUE";
 
   const reason = confessed

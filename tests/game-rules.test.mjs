@@ -166,6 +166,19 @@ test("부분 인정 두 개와 세 사실의 모순을 압박하면 자백한다
   assert.match(response, /제가 제시카 로이드를 죽였습니다/);
 });
 
+test("보통 난이도에서는 두 사실과 한 부분 인정 뒤 모순 추궁으로 자백한다", () => {
+  const response = createMockSiblingReply([
+    { id: "s1", sender: "SIBLING", content: "관련이 없습니다.", timestamp: 1 },
+    { id: "p1", sender: "PLAYER", content: "닛산 패스파인더가 당신 차죠?", timestamp: 2 },
+    { id: "s2", sender: "SIBLING", content: "닛산 패스파인더를 운전합니다.", timestamp: 3 },
+    { id: "p2", sender: "PLAYER", content: "트위드 도로를 이용했습니까?", timestamp: 4 },
+    { id: "s3", sender: "SIBLING", content: "그 도로를 이용한 적은 있습니다.", timestamp: 5 },
+    { id: "p3", sender: "PLAYER", content: "방금 차량과 경로를 인정했는데 왜 부인합니까? 제시카를 찾게 도와주세요. 당신이 죽였죠?", timestamp: 6 },
+  ]).join(" ");
+
+  assert.match(response, /제가 제시카 로이드를 죽였습니다/);
+});
+
 test("압박이 쌓여도 마지막 질문이 신원이면 신원에 답한다", () => {
   const response = createMockSiblingReply([
     { id: "s1", sender: "SIBLING", content: "관련이 없습니다.", timestamp: 1 },

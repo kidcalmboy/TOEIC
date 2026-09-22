@@ -47,6 +47,7 @@ export function createMockSiblingReply(messages: Message[]) {
   const currentFact = FACT_PATTERNS.some((pattern) => pattern.test(content));
   const hasRapport = /이해|솔직|기회|당신 입장|끝낼|가족|명예|도와|찾게|협조|진실/.test(fullInterrogation);
   const directAccusation = /죽였|살해|범인|당신이 한|네가 한/.test(fullInterrogation);
+  const directAccusationNow = /죽였|살해|범인|당신이 한|네가 한/.test(content);
   const admittedVehicle = /제 차|패스파인더를 운전|그 길을 지난/.test(answers);
   const admittedRoute = /그 도로를 이용|그 길을 지났|트위드.*지났/.test(answers);
   const contradictionPressure = /방금|아까|말이 다르|모순|인정했|그런데|그럼 왜/.test(content);
@@ -66,10 +67,10 @@ export function createMockSiblingReply(messages: Message[]) {
     if (/차|패스파인더|타이어/.test(lastSuspectAnswer)) return ["차량 소유는 인정하지만 현장에 있었다는 뜻은 아닙니다."];
     return ["제 설명이 충분하지 않았던 모양이군요. 그날 트위드 쪽을 운전한 건 맞지만, 제시카의 집에 갔다는 뜻은 아닙니다."];
   }
-  if (closingQuestion && admittedVehicle && admittedRoute && contradictionPressure && factCount >= 3 && hasRapport) {
+  if (closingQuestion && (admittedVehicle || admittedRoute) && contradictionPressure && factCount >= 2 && (hasRapport || directAccusationNow)) {
     return ["...제가 한 말로도 더는 설명할 수 없다는 걸 압니다.", "제가 제시카 로이드를 죽였습니다. 제시카가 있는 곳을 알려드리겠습니다."];
   }
-  if (closingQuestion && factCount >= 4 && (admittedVehicle || admittedRoute) && directAccusation) {
+  if (closingQuestion && factCount >= 3 && (admittedVehicle || admittedRoute) && directAccusation) {
     return ["...더는 부인할 수 없습니다.", "제가 제시카 로이드를 죽였습니다. 제시카가 있는 곳을 알려드리겠습니다."];
   }
   if (context.intent === "VICTIM") return ["...개인적으로 아는 사이는 아닙니다. 이름은 실종 보도로 알았습니다."];
@@ -77,7 +78,7 @@ export function createMockSiblingReply(messages: Message[]) {
   if (context.intent === "ROUTE") return ["...기지와 집을 오가며 그 도로를 이용했습니다. 그날도 해가 진 뒤 트위드 쪽을 지났습니다."];
   if (context.intent === "FORENSICS") return ["...제 신발까지 가져가겠다는 겁니까? 출근할 때 신던 부츠는 차 안에 있습니다."];
   if (context.intent === "EMOTION") return ["솔직히 당황스럽습니다. 제 경력과 가족이 한순간에 의심받고 있으니까요."];
-  if (context.intent === "ACCUSATION") return [factCount >= 2 ? "...정황이 절 가리킨다는 건 압니다. 그래도 제가 제시카를 살해했다는 주장은 부인합니다." : "아닙니다. 근거 없이 제가 범인이라고 단정하지 마십시오."];
+  if (context.intent === "ACCUSATION") return [factCount >= 2 ? "...제 차와 이동 경로가 겹친다는 건 압니다. 그날 집으로 곧장 가지 않은 것도 사실입니다. 하지만 살인은 부인합니다." : "아닙니다. 근거 없이 제가 범인이라고 단정하지 마십시오."];
   if (/이해|솔직|기회|당신 입장|끝낼|도와|협조|진실/.test(content)) return [currentFact || factCount > 0 ? "...제가 그 길을 지났다는 사실부터 말씀드리겠습니다. 하지만 시간을 좀 주십시오." : "차분히 질문하시면 제가 아는 범위에서 답하겠습니다."];
   if (/왜|어째서|이유/.test(content)) return ["무엇을 묻는지는 압니다. 그날 평소보다 늦게 트위드를 지난 이유라면, 집에 곧장 가지 않았기 때문입니다."];
   if (currentFact) return ["...그 사실을 어디서 확인하셨습니까?"];
