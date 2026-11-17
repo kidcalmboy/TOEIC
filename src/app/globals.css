@@ -1199,3 +1199,7 @@ dialog::backdrop {
   min-width: 90px;
   min-height: 44px;
 }
+.notice:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+}

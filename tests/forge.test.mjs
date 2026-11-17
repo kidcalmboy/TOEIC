@@ -1,3 +1,4 @@
+import { playCampaign } from "../scripts/campaign.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,6 +12,7 @@ import {
   needsSupport,
   NAMES,
   RULES,
+  MONSTERS,
   seeded,
 } from "../src/lib/forge.ts";
 const high = (level = 19) => ({
@@ -38,7 +40,8 @@ test("start, two guaranteed upgrades, data and 21 art cases", () => {
     new URL("../src/components/Sword.tsx", import.meta.url),
     "utf8",
   );
-  for (let i = 0; i < 21; i++) assert.ok(art.split('function RevealArt')[0].includes(`case ${i}:`));
+  for (let i = 0; i < 21; i++)
+    assert.ok(art.split("function RevealArt")[0].includes(`case ${i}:`));
 });
 test("gold/stone boundary and permanent unlock; durability preserved", () => {
   let s = high(14);
@@ -51,7 +54,7 @@ test("gold/stone boundary and permanent unlock; durability preserved", () => {
   s = n;
   n = settle(forge(s, () => 0));
   assert.equal(n.gold, s.gold);
-  assert.equal(n.stones, s.stones - 4);
+  assert.equal(n.stones, s.stones - RULES[15][0]);
   assert.equal(shop(n, "sell").mine, true);
 });
 test("all outcome boundaries at every level", () => {
@@ -99,11 +102,11 @@ test("primary hunts consume one durability independent of kills/zero drops; one-
   const n = hunt(high(15), () => 0.99);
   assert.equal(n.pending.stones, 0);
   assert.equal(n.durability, 6);
-  let i=0;
-  const oneKill=hunt(high(14),()=>[.65,0,.99][Math.min(i++,2)]);
-  assert.equal(oneKill.pending.kills,1);
-  assert.equal(oneKill.pending.stones,0);
-  assert.equal(oneKill.durability,7);
+  let i = 0;
+  const oneKill = hunt(high(14), () => [0.65, 0, 0.99][Math.min(i++, 2)]);
+  assert.equal(oneKill.pending.kills, 1);
+  assert.equal(oneKill.pending.stones, 0);
+  assert.equal(oneKill.durability, 7);
 });
 test("repeated actions and refresh replay cannot charge or award twice", () => {
   const rng = seeded(42);
@@ -214,4 +217,80 @@ test("reproducible entire loop: start, sale, +15, hunt, destruction, restore, +2
   }
   assert.equal(s.ending, true);
   assert.ok(sales > 0);
+});
+
+test("full ordinary campaigns survive a reload at every transaction boundary", () => {
+  for (let seed = 1; seed <= 75; seed++) {
+    const uninterrupted = playCampaign({ seed });
+    const reloaded = playCampaign({ seed, reload: true });
+    assert.deepEqual(reloaded.metrics, uninterrupted.metrics, `seed ${seed}`);
+    assert.equal(reloaded.state.level, 20);
+    assert.equal(reloaded.state.ending, true);
+    assert.equal(reloaded.state.pending, null);
+  }
+});
+test("zero gold and zero durability can earn repairs using loan loot", () => {
+  let s = { ...high(18), gold: 0, stones: 0, durability: 0 };
+  let runs = 0;
+  while (s.gold < 300 && runs++ < 20) {
+    s = settle(hunt(s, () => 0));
+    s = shop(s, "loot");
+    assert.equal(s.durability, 0);
+  }
+  assert.ok(s.gold >= 300);
+  s = shop(s, "repair");
+  assert.equal(s.durability, 10);
+  const started = hunt(s, () => 0);
+  assert.equal(started.pending.loan, false);
+  assert.equal(started.durability, 9);
+});
+test("another destruction does not reset progress toward the first free recovery ticket", () => {
+  let s = settle(forge(high(), () => 0.99));
+  s = settle(hunt(s, () => 0));
+  s = settle(hunt(s, () => 0));
+  assert.equal(s.sinceBreak, 2);
+  assert.equal(s.gift, false);
+  // Rebuild enough to suffer another break before claiming the first three-hunt gift.
+  s = { ...s, level: 19, stones: 100 };
+  s = settle(forge(s, () => 0.99));
+  assert.equal(s.sinceBreak, 2);
+  s = settle(hunt(s, () => 0));
+  assert.equal(s.gift, true);
+  assert.equal(s.tickets, 1);
+});
+test("repair, sale, replacement and zero-durability recovery preserve their separate rules", () => {
+  let s = settle(forge({ ...high(), durability: 0 }, () => 0.99));
+  s = shop(s, "starter");
+  assert.equal(s.broken.durability, 0);
+  s = shop(s, "ticket");
+  s = shop(s, "restore");
+  assert.equal(s.level, 18);
+  assert.equal(s.durability, 0);
+  assert.equal(hunt(s, () => 0).pending.loan, true);
+  const second = shop(s, "restore");
+  assert.equal(second.tickets, s.tickets);
+  assert.equal(second.level, 18);
+  s = shop(s, "sell");
+  assert.equal(s.level, 0);
+  assert.equal(s.durability, 10);
+  assert.equal(s.mine, true);
+});
+test("all monster packs respect caps and zero-drop hunts still consume one primary durability", () => {
+  for (const [roll, monster] of [
+    [0, 0],
+    [0.6, 1],
+    [0.9, 2],
+  ])
+    for (const level of [15, 16, 17, 18, 19, 20]) {
+      let i = 0;
+      const n = hunt(high(level), () => [roll, 0.999, 0.999][Math.min(i++, 2)]);
+      assert.equal(n.pending.monster, monster);
+      assert.equal(n.pending.stones, 0);
+      assert.equal(n.durability, 6);
+      const bonus = level >= 18 ? 2 : level >= 16 ? 1 : 0;
+      assert.equal(
+        n.pending.kills,
+        Math.min(n.pending.pack, MONSTERS[monster].cap + bonus),
+      );
+    }
 });

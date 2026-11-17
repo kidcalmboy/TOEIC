@@ -41,11 +41,11 @@ export const RULES = [
   [980, 38, 42, 20, 0],
   [1070, 34, 44, 22, 0],
   [1200, 30, 45, 25, 0],
-  [4, 60, 40, 0, 0],
-  [6, 50, 36, 14, 0],
-  [8, 40, 42, 18, 0],
-  [10, 30, 46, 15, 9],
-  [12, 20, 40, 24, 16],
+  [3, 60, 40, 0, 0],
+  [4, 50, 36, 14, 0],
+  [6, 40, 42, 18, 0],
+  [8, 30, 46, 15, 9],
+  [10, 20, 40, 24, 16],
 ];
 export const MONSTERS = [
   { name: "돌벌레", min: 3, max: 6, cap: 3, item: "부서진 철편", price: 20 },
@@ -110,10 +110,10 @@ export const fresh = (): State => ({
   settings: { fast: false, mute: false },
 });
 const copy = (s: State): State => JSON.parse(JSON.stringify(s));
-export function forge(s: State, rng = Math.random): State {
+export function forge(s: State, rng = Math.random, rules = RULES): State {
   if (s.pending || s.level === null || s.level === 20) return s;
   const level = s.level,
-    [cost, success, stay, down] = RULES[level],
+    [cost, success, stay, down] = rules[level],
     currency = level < 15 ? "gold" : "stones";
   if (s[currency] < cost) return s;
   const n = copy(s);

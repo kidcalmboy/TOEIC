@@ -18,6 +18,10 @@ import {
 } from "../lib/forge";
 const KEY = "ultimate-weapon-sword.v1";
 const fmt = (n: number) => n.toLocaleString("ko-KR");
+const objectName = (name: string) => {
+  const last = name.charCodeAt(name.length - 1) - 0xac00;
+  return `${name}${last >= 0 && last <= 11171 && last % 28 !== 0 ? "을" : "를"}`;
+};
 export default function Home() {
   const [s, setS] = useState<State>(fresh),
     ref = useRef(s),
@@ -72,6 +76,17 @@ export default function Home() {
     }
     ref.current = next;
     setS(next);
+    if (next.stats.attempts > 0 || next.mine) {
+      setNotice(
+        next.level === null
+          ? "파괴 기록은 남아 있습니다. 복구권이 없으면 폐광의 대여검으로 다시 모으세요."
+          : next.level === 20
+            ? "전설의 검과 함께, 이야기는 계속됩니다."
+            : next.mine
+              ? "폐광은 계속 열려 있습니다. 사냥으로 심연석을 모으세요."
+              : "자금이 부족할 때 검을 팔아 다음 도전을 준비하세요.",
+      );
+    }
     if (next.pending?.kind === "hunt") setTab(1);
     setReady(true);
     const listener = (e: StorageEvent) => {
@@ -161,6 +176,9 @@ export default function Home() {
   const busy = !!s.pending,
     shown = s.pending?.kind === "forge" ? s.pending.from : s.level,
     rule = shown !== null && shown < 20 ? RULES[shown] : null;
+  const mineVisible =
+    s.mine &&
+    !(s.pending?.kind === "forge" && s.pending.first && s.pending.to === 15);
   function enhance() {
     const n = ref.current;
     if (n.pending) return;
@@ -186,7 +204,7 @@ export default function Home() {
       if (n.level === null) return;
       if (!confirmed) {
         ask(
-          `+${n.level} ${NAMES[n.level]}을 ${fmt(SALES[n.level])}골드에 판매할까요? +0 나르르실부터 다시 시작합니다.`,
+          `+${n.level} ${objectName(NAMES[n.level])} ${fmt(SALES[n.level])}골드에 판매할까요? +0 나르르실부터 다시 시작합니다.`,
           () => action(a, true),
         );
         return;
@@ -203,8 +221,6 @@ export default function Home() {
         return;
       }
       message = `+${n.broken.level - 1} ${NAMES[n.broken.level - 1]} 복구 · 내구도 보존`;
-      setRestoring(true);
-      setTimeout(() => setRestoring(false), 850);
     }
     if (a === "support" && !confirmed) {
       ask(
@@ -215,6 +231,11 @@ export default function Home() {
     }
     const next = shop(n, a);
     if (commit(next)) {
+      if (a === "restore") {
+        setTab(0);
+        setRestoring(true);
+        setTimeout(() => setRestoring(false), 850);
+      }
       setReveal(null);
       setNotice(
         message ||
@@ -239,7 +260,7 @@ export default function Home() {
         : null;
   const huntLines = p
     ? [
-        `${p.weapon}을 들고 폐광으로 향했다.`,
+        `${objectName(p.weapon)} 들고 폐광으로 향했다.`,
         `${MONSTERS[p.monster].name} ${p.pack}마리와 마주쳤다!`,
         `${MONSTERS[p.monster].name} ${p.kills}마리를 쓰러뜨렸다.`,
         `심연석 ${p.stones}개 · ${MONSTERS[p.monster].item} ${p.kills}개 획득`,
@@ -248,7 +269,12 @@ export default function Home() {
           : `내구도 ${p.before}/10 → ${p.before - 1}/10`,
       ]
     : [];
-  const loan = s.level === null || s.level < 15 || s.durability === 0;
+  // The last point is consumed at departure; keep showing that expedition's
+  // actual weapon until settlement, then label the weapon for the next trip.
+  const loan =
+    s.pending?.kind === "hunt"
+      ? s.pending.loan
+      : s.level === null || s.level < 15 || s.durability === 0;
   return (
     <main className="app">
       <header>
@@ -324,7 +350,7 @@ export default function Home() {
               </p>
             </div>
             <div className="forge-controls">
-              <p className="notice" role="status" tabIndex={-1}>
+              <p className="notice" role="status" tabIndex={0}>
                 {busy ? "빛이 검의 중심으로 모입니다." : notice}
               </p>
               {rule && (
@@ -357,7 +383,9 @@ export default function Home() {
                     onClick={enhance}
                   >
                     {busy ? "강화 중…" : `+${shown! + 1} 도전`}
-                    <span>
+                    <span
+                      aria-label={`${shown! < 15 ? "골드" : "심연석"} ${fmt(rule[0])}`}
+                    >
                       {shown! < 15 ? "G" : "◆"} {fmt(rule[0])}
                     </span>
                   </button>
@@ -379,6 +407,22 @@ export default function Home() {
                   >
                     최근 파괴 검 복구 <span>복구권 {s.tickets}장</span>
                   </button>
+                  {!s.tickets && s.broken && (
+                    <>
+                      <p className="hint">
+                        {!s.gift
+                          ? `폐광 사냥 ${Math.max(0, 3 - s.sinceBreak)}회 후 첫 복구권을 받습니다.`
+                          : "폐광에서 심연석 12개를 모아 고물상에서 복구권을 구매하세요."}
+                      </p>
+                      <button
+                        className="subtle"
+                        disabled={busy}
+                        onClick={() => setTab(1)}
+                      >
+                        대여검으로 사냥하기
+                      </button>
+                    </>
+                  )}
                   <button
                     className="subtle"
                     disabled={busy}
@@ -405,7 +449,7 @@ export default function Home() {
           <div className="secondary">
             <span className="eyebrow">더 깊은 곳에, 다음 가능성이</span>
             <h1>폐광</h1>
-            {!s.mine ? (
+            {!mineVisible ? (
               <div className="locked">
                 <span>◇</span>
                 <h2>아직 닿지 않은 어둠</h2>
@@ -419,7 +463,9 @@ export default function Home() {
                 <div className="hunt-weapon">
                   <Sword level={loan ? 4 : s.level} small />
                   <div>
-                    <span className="eyebrow">출정하는 검</span>
+                    <span className="eyebrow">
+                      {p && !busy ? "다음 출정 검" : "출정하는 검"}
+                    </span>
                     <h2>{loan ? "폐광 전용 대여검" : NAMES[s.level!]}</h2>
                     <p>
                       {loan
@@ -454,6 +500,11 @@ export default function Home() {
                 <p className="hint">
                   심연석은 처치한 몬스터마다 추첨합니다. 0개도 정상입니다.
                 </p>
+                {p && !busy && (
+                  <p className="notice hunt-reward" role="status">
+                    {notice}
+                  </p>
+                )}
                 {s.stats.breaks > 0 && !s.gift && (
                   <p className="hint">
                     첫 파괴 지원: 사냥 {s.sinceBreak}/3회 · 완료 시 복구권 1장
@@ -576,7 +627,7 @@ export default function Home() {
           >
             <span aria-hidden="true">{["⚒", "◇", "⚖"][i]}</span>
             {name}
-            {i === 1 && !s.mine && <small>잠김</small>}
+            {i === 1 && !mineVisible && <small>잠김</small>}
           </button>
         ))}
       </nav>
