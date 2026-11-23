@@ -12,12 +12,30 @@ const check = (v, msg) => {
   if (!v) throw Error(msg);
 };
 await page.goto(process.env.TEST_URL || "http://127.0.0.1:5173");
-await page.getByRole("button", {name:"사건 시작하기",exact:true}).waitFor();
+await page
+  .getByRole("button", { name: "사건 시작하기", exact: true })
+  .waitFor();
 mkdirSync("../outputs", { recursive: true });
-await page.screenshot({path:"../outputs/mentalist-title.png"});
+await page.screenshot({ path: "../outputs/mentalist-title.png" });
 await page.getByRole("button", { name: "사건 시작하기", exact: true }).click();
-for (let i = 0; i < 19; i++)
-  await page.getByRole("button", { name: "계속  →", exact: true }).click();
+async function continueUntil(label) {
+  let n = 0;
+  while (
+    !(await page.getByRole("textbox", { name: label, exact: true }).count())
+  ) {
+    await page.getByRole("button", { name: "계속  →", exact: true }).click();
+    if (++n > 100) throw Error("Story loop");
+  }
+}
+await page.keyboard.press("Escape");
+check(
+  await page
+    .getByRole("button", { name: "이전 장면으로", exact: true })
+    .isDisabled(),
+  "First scene should not rewind",
+);
+await page.keyboard.press("Escape");
+await continueUntil("관찰 행동");
 await page.getByRole("textbox", { name: "관찰 행동", exact: true }).waitFor();
 for (let i = 0; i < 12; i++) {
   await page
@@ -30,6 +48,36 @@ check(
     .getByRole("textbox", { name: "관찰 행동", exact: true })
     .isVisible(),
   "Observation ended automatically",
+);
+const draft = page.getByRole("textbox", { name: "관찰 행동", exact: true });
+await draft.fill("작성 중인 질문");
+await page.keyboard.press("Escape");
+await page
+  .getByRole("dialog", { name: "일시정지 · 사건 정보", exact: true })
+  .waitFor();
+check(
+  (await page
+    .getByRole("progressbar", { name: "이야기 진행률", exact: true })
+    .getAttribute("value")) === "15",
+  "Story progress incorrect",
+);
+await page.screenshot({ path: "../outputs/mentalist-pause.png" });
+await page.keyboard.press("Escape");
+check((await draft.inputValue()) === "작성 중인 질문", "Draft lost on ESC");
+await page.keyboard.press("Escape");
+await page
+  .getByRole("button", { name: "처음부터 다시하기", exact: true })
+  .click();
+await page.keyboard.press("Escape");
+await page.getByRole("button", { name: "이전 장면으로", exact: true }).click();
+await page.getByRole("button", { name: "확인하고 진행", exact: true }).click();
+await continueUntil("관찰 행동");
+check(
+  (await page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("mentalist.save.v1")).observations.length,
+  )) === 0,
+  "Future facts leaked into rewind",
 );
 const canvas = page.locator("canvas");
 const base = await canvas.screenshot();
@@ -83,8 +131,7 @@ await page
   .getByRole("button", { name: "현장 조사 마치기", exact: true })
   .click();
 await page.getByRole("button", { name: "확인하고 진행", exact: true }).click();
-for (let i = 0; i < 9; i++)
-  await page.getByRole("button", { name: "계속  →", exact: true }).click();
+await continueUntil("심문 질문");
 for (const name of ["로라 웨스트", "세라 벨", "마커스 리드"]) {
   check(
     (await page.locator(".speaker").textContent()) === name,
@@ -101,8 +148,7 @@ for (const name of ["로라 웨스트", "세라 벨", "마커스 리드"]) {
     .getByRole("button", { name: "확인하고 진행", exact: true })
     .click();
 }
-for (let i = 0; i < 10; i++)
-  await page.getByRole("button", { name: "계속  →", exact: true }).click();
+await continueUntil("추리와 가설");
 await page
   .getByRole("textbox", { name: "추리와 가설", exact: true })
   .fill("마커스가 회계 비리를 숨기려고 황동 장식물로 에런을 죽였다");
@@ -112,7 +158,7 @@ while (
   await page.getByRole("button", { name: "계속  →", exact: true }).count()
 ) {
   await page.getByRole("button", { name: "계속  →", exact: true }).click();
-  if (++guard > 30) throw Error("Ending loop");
+  if (++guard > 100) throw Error("Ending loop");
 }
 check(
   (await page.locator(".dialogue").textContent()).includes("회계 비리"),
@@ -132,6 +178,18 @@ check(
     .getByRole("button", { name: "수사를 다시 검토", exact: true })
     .isVisible(),
   "Mobile controls missing",
+);
+await page.keyboard.press("Escape");
+await page.screenshot({ path: "../outputs/mentalist-pause-mobile.png" });
+await page
+  .getByRole("button", { name: "처음부터 다시하기", exact: true })
+  .click();
+await page.getByRole("button", { name: "확인하고 진행", exact: true }).click();
+check(
+  (await page.evaluate(
+    () => JSON.parse(localStorage.getItem("mentalist.save.v1")).history.length,
+  )) === 0,
+  "Restart retained dialogue memory",
 );
 console.log(
   JSON.stringify(

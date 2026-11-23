@@ -1,4 +1,5 @@
 import { facts, topics, replies, type Topic, type Suspect } from "../data/case";
+import { opening, reports, additional, confrontation } from "../data/case";
 export type Phase =
   | "opening"
   | "observe"
@@ -21,6 +22,73 @@ export interface State {
   hypothesis: string;
   strategy: string;
   ending?: "solved" | "open";
+  checkpoints?: Snapshot[];
+}
+export type Snapshot = Omit<State, "checkpoints">;
+export function sceneKey(s: State): string {
+  const sequence =
+    s.phase === "opening"
+      ? opening
+      : s.phase === "reports"
+        ? reports
+        : s.phase === "additional"
+          ? additional
+          : s.phase === "confrontation"
+            ? confrontation
+            : null;
+  return (
+    s.phase +
+    ":" +
+    (sequence?.[s.shot]?.place ??
+      (s.phase === "interrogate" ? s.suspect : s.phase))
+  );
+}
+export function rememberScene(s: State) {
+  s.checkpoints ??= [];
+  if (
+    !s.checkpoints.length ||
+    sceneKey(s) !== sceneKey(s.checkpoints.at(-1)!)
+  ) {
+    const { checkpoints: _, ...snapshot } = s;
+    s.checkpoints.push(structuredClone(snapshot));
+    if (s.checkpoints.length > 100) s.checkpoints.shift();
+  }
+}
+export function previousScene(s: State): State | null {
+  const entries = s.checkpoints ?? [];
+  if (entries.length < 2) return null;
+  const checkpoints = structuredClone(entries.slice(0, -1));
+  return { ...structuredClone(checkpoints.at(-1)!), checkpoints };
+}
+export function progress(s: State) {
+  const ranges: Record<Phase, [number, number]> = {
+    opening: [0, 15],
+    observe: [15, 30],
+    reports: [30, 40],
+    interrogate: [40, 70],
+    additional: [70, 82],
+    deduce: [82, 90],
+    confrontation: [90, 99],
+    ending: [100, 100],
+  };
+  const [start, end] = ranges[s.phase];
+  const seq =
+    s.phase === "opening"
+      ? opening
+      : s.phase === "reports"
+        ? reports
+        : s.phase === "additional"
+          ? additional
+          : s.phase === "confrontation"
+            ? confrontation
+            : null;
+  return Math.round(
+    seq
+      ? start + ((end - start) * s.shot) / Math.max(1, seq.length)
+      : s.phase === "interrogate"
+        ? 40 + 10 * s.interviewed.length
+        : start,
+  );
 }
 export const fresh = (): State => ({
   version: 1,
@@ -33,6 +101,7 @@ export const fresh = (): State => ({
   history: [],
   hypothesis: "",
   strategy: "",
+  checkpoints: [],
 });
 export function observe(s: State, input: string) {
   const found = facts.find((f) => f.pattern.test(input.normalize("NFKC")));
@@ -106,6 +175,16 @@ export function decode(raw: string): State {
     typeof x.strategy !== "string"
   )
     throw Error("Invalid save");
+  if (x.checkpoints !== undefined) {
+    if (!Array.isArray(x.checkpoints) || x.checkpoints.length > 100)
+      throw Error("Invalid checkpoints");
+    for (const checkpoint of x.checkpoints) {
+      if (!checkpoint || "checkpoints" in checkpoint)
+        throw Error("Invalid checkpoint");
+      decode(JSON.stringify(checkpoint));
+    }
+  }
+  x.checkpoints ??= [];
   return x;
 }
 export function load() {

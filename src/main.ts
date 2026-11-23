@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import "./fonts.css";
 import "./styles.css";
 import {
   opening,
@@ -16,11 +17,15 @@ import {
   observe,
   interrogate,
   judge,
+  rememberScene,
+  previousScene,
+  progress,
   type State,
 } from "./game/state";
 import { environment, Character } from "./game/visuals";
 import { CinematicDirector } from "./game/cinematic";
 import { ExplorationCamera } from "./game/camera";
+import { subtitlePages } from "./game/subtitles";
 
 const overlay = document.querySelector<HTMLDivElement>("#overlay")!;
 let state: State = fresh(),
@@ -30,6 +35,11 @@ let state: State = fresh(),
   notice = "",
   lastPlace: Place | undefined,
   lastPerson = "";
+let pauseOpen = false,
+  currentMessage: string | undefined,
+  cancelDialog: (() => void) | undefined;
+let advanceCaption: (() => boolean) | undefined;
+let displayedCaptionIndex = 0;
 let available: State | null = null;
 try {
   available = load();
@@ -87,6 +97,7 @@ class FilmScene extends Phaser.Scene {
     this.cameras.main.fadeIn(600, 13, 20, 23);
   }
   update(_t: number, delta: number) {
+    if (pauseOpen) return;
     for (const c of this.cast) c.update(delta);
   }
 }
@@ -164,6 +175,10 @@ function toast() {
   overlay.append(e);
 }
 function showConfirm(text: string, yes: () => void, no: () => void) {
+  cancelDialog = () => {
+    confirming = false;
+    no();
+  };
   confirming = true;
   const d = document.createElement("div");
   d.className = "modal";
@@ -193,6 +208,11 @@ function showConfirm(text: string, yes: () => void, no: () => void) {
   box.querySelector("button")?.focus();
 }
 function render(message?: string) {
+  currentMessage = message;
+  pauseOpen = false;
+  confirming = false;
+  cancelDialog = undefined;
+  rememberScene(state);
   overlay.replaceChildren();
   overlay.className = "playing";
   scene.explore.enabled = state.phase === "observe";
@@ -396,11 +416,28 @@ function render(message?: string) {
       }),
     );
   }
+  const pages = subtitlePages(
+    text.textContent ?? "",
+    innerWidth < 700 ? 34 : 56,
+  );
+  let captionIndex = 0;
+  displayedCaptionIndex = 0;
+  text.textContent = pages[0];
+  const more = button("다음 자막", () => advanceCaption?.(), "caption-more");
+  advanceCaption = () => {
+    if (captionIndex >= pages.length - 1) return false;
+    text.textContent = pages[++captionIndex];
+    displayedCaptionIndex = captionIndex;
+    if (captionIndex === pages.length - 1) more.remove();
+    return true;
+  };
+  if (pages.length > 1 && !shot) text.after(more);
   persist();
   if (notice) toast();
 }
 function next() {
   if (confirming) return;
+  if (advanceCaption?.()) return;
   const sequence =
     state.phase === "opening"
       ? opening
@@ -428,23 +465,129 @@ function next() {
   render();
 }
 function pause() {
+  if (pauseOpen) return;
+  pauseOpen = true;
+  confirming = true;
+  const draft = overlay.querySelector("input")?.value ?? "";
+  const savedCaption = displayedCaptionIndex;
   scene.director.stop();
   scene.cast.forEach((c) => (c.paused = true));
   scene.explore.enabled = false;
-  showConfirm(
-    "진행은 자동 저장됩니다. 수사를 계속하거나 타이틀로 돌아갈 수 있습니다.",
-    () => {
+  overlay.querySelector(".pause-screen")?.remove();
+  const resume = () => {
+    render(currentMessage);
+    for (let i = 0; i < savedCaption; i++) advanceCaption?.();
+    const field = overlay.querySelector("input");
+    if (field) {
+      field.value = draft;
+      field.focus();
+    }
+  };
+  cancelDialog = resume;
+  const panel = document.createElement("section");
+  panel.className = "pause-screen";
+  panel.role = "dialog";
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "일시정지 · 사건 정보");
+  const content = document.createElement("div");
+  content.className = "pause-content";
+  const stages = {
+    opening: "프롤로그와 브리핑",
+    observe: "서재 현장 조사",
+    reports: "팀의 1차 수사 보고",
+    interrogate: names[state.suspect] + " 면담",
+    additional: "추가 수사 보고",
+    deduce: "가설과 작전",
+    confrontation: "마지막 대면",
+    ending: "사건 기록",
+  };
+  content.innerHTML = `<div class="pause-eyebrow">EPISODE 01 · 일시정지</div><h2>마지막 초대</h2><p class="pause-summary">캘리포니아, 2009년 가을.<br>투자회사 대표 에런 웨스트가 자택 서재에서 숨진 채 발견됐다.</p><div class="case-meta"><span>피해자</span><strong>에런 웨스트 · 52세</strong><span>담당</span><strong>CBI · 테레사 리스본 팀</strong><span>현재 장면</span><strong>${stages[state.phase]}</strong></div><div class="progress-heading"><span>이야기 진행률</span><strong>${progress(state)}%</strong></div><progress max="100" value="${progress(state)}" aria-label="이야기 진행률"></progress><p class="progress-note">진행한 장면 기준 · 단서 발견률과는 무관합니다.</p>`;
+  const actions = document.createElement("div");
+  actions.className = "pause-actions";
+  const back = button("이전 장면으로", () => {
+    showConfirm(
+      "이전 장면 시작으로 돌아갑니다. 그 이후의 관찰과 대화 기록도 해당 시점으로 복원됩니다.",
+      () => {
+        const restored = previousScene(state);
+        if (restored) {
+          state = restored;
+          scene.explore.reset();
+          persist();
+          render();
+        }
+      },
+      () => {
+        pauseOpen = false;
+        overlay.querySelector(".modal")?.remove();
+        pause();
+      },
+    );
+  });
+  back.disabled = (state.checkpoints?.length ?? 0) < 2;
+  actions.append(
+    button("계속 보기", resume, "primary"),
+    back,
+    button("처음부터 다시하기", () => {
+      showConfirm(
+        "현재 수사 기록을 지우고 사건을 처음부터 다시 시작할까요?",
+        () => {
+          available = null;
+          state = fresh();
+          scene.explore.reset();
+          persist();
+          begin(state);
+        },
+        () => {
+          pauseOpen = false;
+          overlay.querySelector(".modal")?.remove();
+          pause();
+        },
+      );
+    }),
+    button("타이틀로", () => {
+      pauseOpen = false;
+      confirming = false;
       available = state;
       started = false;
       menu();
-    },
-    () => render(),
+    }),
   );
-  const buttons = overlay.querySelectorAll(".modal button");
-  buttons[0].textContent = "수사 계속";
-  buttons[1].textContent = "타이틀로";
+  content.append(actions);
+  const help = document.createElement("p");
+  help.className = "pause-help";
+  help.textContent = "ESC  계속 보기 · 진행 상황 자동 저장";
+  content.append(help);
+  panel.append(content);
+  overlay.append(panel);
+  actions.querySelector("button")?.focus();
+  persist();
 }
 document.addEventListener("keydown", (e) => {
+  if (e.code === "Escape" && started) {
+    e.preventDefault();
+    if (confirming) cancelDialog?.();
+    else pause();
+    return;
+  }
+  if (confirming && e.code === "Tab") {
+    const dialog =
+      overlay.querySelector(".modal:last-child") ??
+      overlay.querySelector(".pause-screen");
+    const buttons = Array.from(
+      dialog?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ??
+        [],
+    );
+    if (buttons.length) {
+      const index = buttons.indexOf(
+        document.activeElement as HTMLButtonElement,
+      );
+      e.preventDefault();
+      buttons[
+        (index + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length
+      ].focus();
+    }
+    return;
+  }
   if (
     !started ||
     confirming ||

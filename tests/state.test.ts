@@ -1,6 +1,48 @@
 import { describe, it, expect } from "vitest";
-import { fresh, observe, interrogate, judge, decode } from "../src/game/state";
+import {
+  fresh,
+  observe,
+  interrogate,
+  judge,
+  decode,
+  rememberScene,
+  previousScene,
+  progress,
+} from "../src/game/state";
+import { subtitlePages } from "../src/game/subtitles";
 describe("player-led investigation", () => {
+  it("restores a previous scene without leaking later observations and answers", () => {
+    const s = fresh();
+    rememberScene(s);
+    s.phase = "observe";
+    rememberScene(s);
+    observe(s, "시계");
+    s.phase = "interrogate";
+    rememberScene(s);
+    interrogate(s, "장부");
+    const restored = previousScene(decode(JSON.stringify(s)))!;
+    expect(restored.phase).toBe("observe");
+    expect(restored.observations).toEqual([]);
+    expect(restored.history).toEqual([]);
+    expect(s.observations).toEqual(["clock"]);
+    expect(previousScene(fresh())).toBeNull();
+  });
+  it("tracks story progress independently from discovered facts", () => {
+    const s = fresh();
+    s.phase = "observe";
+    const before = progress(s);
+    observe(s, "시계");
+    expect(progress(s)).toBe(before);
+    s.phase = "ending";
+    expect(progress(s)).toBe(100);
+  });
+  it("splits long captions without losing words", () => {
+    const text =
+      "아주 긴 대사는 자막을 짧게 나누어 읽을 수 있도록 수동으로 넘긴다.";
+    const pages = subtitlePages(text, 16);
+    expect(pages.every((p) => p.length <= 16)).toBe(true);
+    expect(pages.join(" ")).toBe(text);
+  });
   it("does not advance after repeated observation", () => {
     const s = fresh();
     s.phase = "observe";

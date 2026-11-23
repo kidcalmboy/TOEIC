@@ -1,6 +1,6 @@
 {
   "name": "mentalist",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "format": "prettier --write src tests package.json tsconfig.json index.html"
   },
   "dependencies": {
+    "@fontsource/noto-sans-kr": "^5.3.1",
     "gsap": "^3.14.2",
     "phaser": "4.2.1"
   },

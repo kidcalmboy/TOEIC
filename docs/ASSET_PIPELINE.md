@@ -15,3 +15,5 @@ Blender에서 16:9 카메라와 투명 필름으로 배경/중경/전경/그림�
 Krita에서 머리/몸통/눈/입/왼팔/오른팔/손 PNG를 투명 배경으로 분리하고 Synfig에 동일한 캔버스 위치로 가져온다. idle, blink, talk, think, smile, surprise, angry, look-left, look-right, gesture를 각각 24fps PNG 시퀀스로 출력한다. 캐릭터 캔버스 1024×1536, 발 피벗 (512,1450), 파일명 `character/state/0001.png`. PNG 시퀀스를 Phaser atlas로 교체할 때 이 피벗을 유지한다. Synfig CLI는 현재 설치되지 않았으므로 미검증 명령을 빌드에 넣지 않았다.
 
 에셋 출처: 사용자 제공 원본의 SVG와 대사. 새 파츠 리그/보완 도형은 이 프로젝트에서 제작. 방송 캡처·배우 사진·외부 음원은 사용하지 않았다. 원본 제3자 저작권과 공개 허가는 별도로 확인해야 하며 자동 공개 배포는 하지 않는다.
+
+자막 글꼴: Fontsource의 Noto Sans KR, SIL Open Font License 1.1. 런타임에 WOFF2 400/700을 로컬 번들에서 읽는다. 원문 라이선스는 `docs/FONT_LICENSE.txt`에 보관한다.
