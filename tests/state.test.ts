@@ -69,15 +69,17 @@ describe("player-led investigation", () => {
   });
   it("keeps original case truth fixed and requires method and motive", () => {
     const s = fresh();
-    s.teamFacts = ["alibi", "network", "weapon", "financial"];
+    s.teamFacts = ["alibi", "network", "financial"];
+    s.lead = { suspect: "marcus", reason: "현장 모순" };
     expect(judge(s, "로라가 회계 비리를 감추려고 황동 장식물로 죽였다")).toBe(
-      "open",
+      "incomplete",
     );
     expect(judge(s, "마커스")).toBe("incomplete");
     expect(judge(s, "마커스가 회계 비리를 감추려고 황동 장식물로 죽였다")).toBe(
-      "solved",
+      "suspected",
     );
-    expect(s.phase).toBe("confrontation");
+    expect(s.phase).toBe("planning");
+    expect(s.ending).toBeUndefined();
   });
   it("roundtrips memory and rejects malformed save", () => {
     const s = fresh();

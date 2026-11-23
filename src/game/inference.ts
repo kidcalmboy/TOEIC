@@ -97,11 +97,7 @@ export function assessHypothesis(
       feedback:
         "서로 다른 범행 방법이 섞여 있어. 현장과 감식 결과에 맞는 설명 하나로 정리해 봐.",
     };
-  if (
-    !["alibi", "network", "weapon", "financial"].every((id) =>
-      teamFacts.includes(id),
-    )
-  )
+  if (!["alibi", "network", "financial"].every((id) => teamFacts.includes(id)))
     return {
       status: "incomplete",
       feedback:

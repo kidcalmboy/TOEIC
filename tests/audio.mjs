@@ -20,6 +20,7 @@ assert(
   "Audio initialized before a gesture",
 );
 await page.getByRole("button", { name: "사건 시작하기", exact: true }).click();
+await page.locator(".speaker").waitFor();
 await page.waitForTimeout(600);
 assert((await read()).context === "running", "Audio did not unlock");
 await page.evaluate(() => {
@@ -76,6 +77,7 @@ await page.keyboard.press("Escape");
 assert((await read()).level === 0, "Mute did not persist when resuming");
 await page.reload();
 await page.getByRole("button", { name: "수사 이어하기", exact: true }).click();
+await page.locator(".speaker").waitFor();
 assert(
   (await read()).settings.enabled === false &&
     (await read()).settings.volume === 0.18,

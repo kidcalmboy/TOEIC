@@ -10,7 +10,7 @@ describe("cinematic performance", () => {
   });
   it("keeps night and evening grading out of observation mode", () => {
     const s = fresh();
-    expect(performance(s, false).lighting).toBe("night");
+    expect(performance(s, false).lighting).toBe("day");
     s.phase = "observe";
     expect(performance(s, false).lighting).toBe("day");
     s.phase = "confrontation";

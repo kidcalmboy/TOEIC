@@ -1,5 +1,13 @@
 # 무료 에셋 파이프라인
 
+## v0.8 현재 런타임
+
+현재 미술은 public/assets/cinematic의 PNG 아틀라스와 서재 단독 이미지다. 내장 image_gen으로 신규 생성했으며, source-assets/generated/PROMPTS.md에 경로/실제 크기/프롬프트를 기록한다. CLI나 사용자 API 키는 사용하지 않았다. 원본 알파를 유지하고 Phaser 프레임 좌표로만 분할한다.
+
+인물은 4×4 이미지 2개(8명×4프레임), 배경은 2×2 아틀라스와 서재 단독 원본이다. 런타임의 registerCast와 배경 프레임 등록이 파일의 실제 크기에서 경계를 반올림한다. 상세 서재는 관찰 시에만 추가 로딩한다.
+
+아래는 보존한 이전 벡터/외부 도구 대체 제작 규격이다. 현재 PNG를 5760×3240 디테일 원본으로 오해하지 않는다.
+
 현재 필수 빌드는 Node.js와 npm만 사용한다. 외부 유료 서비스와 API는 없다.
 
 `python tools/extract_art.py`로 사용자 제공 HTML의 SVG 배경을 재생성한다. 출력은 `public/assets/environments/{study,office,exterior,interview}.svg`. Phaser가 서재만 5760×3240, 일반 장면은 1920×1080으로 읽는다. 카메라 확대의 최대는 3.5배다.

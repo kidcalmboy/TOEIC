@@ -1,6 +1,6 @@
 {
   "name": "mentalist",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,11 +8,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
-    "test:browser": "node tests/browser.mjs",
+    "test:browser": "node tests/story-v2.mjs",
     "format": "prettier --write src tests package.json tsconfig.json index.html",
-    "test:performance": "node tests/performance.mjs",
-    "test:startup": "node tests/startup.mjs",
-    "test:audio": "node tests/audio.mjs"
+    "test:performance": "node tests/benchmark.mjs",
+    "test:startup": "node tests/title.mjs",
+    "test:audio": "node tests/audio.mjs",
+    "test:benchmark": "node tests/benchmark.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-kr": "^5.3.1",

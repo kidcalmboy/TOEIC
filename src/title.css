@@ -425,3 +425,112 @@
     width: auto;
   }
 }
+
+.first-screen:after {
+  content: none;
+}
+.first-screen {
+  display: grid;
+  place-items: center;
+}
+.first-screen-content {
+  width: max-content;
+  max-width: 90vw;
+  transform: translateY(-2vh);
+}
+.first-screen h1 {
+  font-size: clamp(28px, 6.6vw, 100px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+  margin: 0;
+}
+.first-screen .ident-definition {
+  margin-top: 30px;
+  margin-bottom: 0;
+}
+.first-screen-actions {
+  display: flex;
+  gap: 12px;
+  margin: 44px 0 0 35px;
+  align-items: center;
+}
+.first-screen-actions button {
+  border-radius: 1px;
+  padding: 13px 24px;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.first-screen .continue {
+  margin: 0;
+  background: transparent;
+  color: #b8bdb3;
+  border-color: #ffffff30;
+}
+.first-screen .continue:hover:not(:disabled) {
+  background: #ffffff0a;
+  border-color: #ffffff70;
+}
+.first-screen button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.first-screen-notice {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #999f94;
+  margin: 20px 0 0 35px;
+  max-width: 500px;
+}
+.title-confirm {
+  background: #181a18;
+  border: 1px solid #ffffff25;
+  color: #ddd;
+  padding: 30px;
+  max-width: min(480px, 90vw);
+  border-radius: 5px;
+}
+.title-confirm::backdrop {
+  background: #000b;
+  backdrop-filter: blur(7px);
+}
+.title-confirm p {
+  line-height: 1.8;
+  margin: 0 0 22px;
+  font-size: 14px;
+}
+.title-confirm button {
+  margin-right: 10px;
+  padding: 10px 17px;
+}
+.title-confirm button:focus-visible {
+  outline: 2px solid #ddd;
+}
+@media (max-width: 700px) {
+  .first-screen h1 {
+    font-size: 8.1vw;
+  }
+  .first-screen .ident-definition {
+    margin: 23px 0 0 12px;
+    gap: 8px;
+    font-size: 9px;
+  }
+  .first-screen .ident-definition strong {
+    font-size: 13px;
+  }
+  .first-screen-actions {
+    margin: 32px 0 0 12px;
+    gap: 8px;
+  }
+  .first-screen-actions button {
+    font-size: 11px;
+    padding: 12px 16px;
+  }
+  .first-screen-notice {
+    margin-left: 12px;
+    max-width: 80vw;
+  }
+  .first-screen-content {
+    max-width: 92vw;
+  }
+}

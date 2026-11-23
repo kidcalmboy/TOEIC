@@ -12,8 +12,8 @@ import {
   recordTeamReport,
   decode,
 } from "../src/game/state";
-import { additional } from "../src/data/case";
-const supported = ["alibi", "network", "weapon", "financial"];
+import { additional } from "../src/data/episode";
+const supported = ["alibi", "network", "financial"];
 describe("conservative rule-based inference", () => {
   it("collects actual team reports and migrates prior deduction saves", () => {
     const s = fresh();
@@ -69,6 +69,7 @@ describe("conservative rule-based inference", () => {
   it("stays in deduction on unclear input and restores report knowledge", () => {
     const s = fresh();
     s.phase = "deduce";
+    s.lead = { suspect: "marcus", reason: "현장 모순" };
     expect(judge(s, "마커스")).toBe("incomplete");
     expect(s.phase).toBe("deduce");
     expect(s.ending).toBeUndefined();

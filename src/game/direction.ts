@@ -30,12 +30,7 @@ export function performance(
   s: State,
   hasResponse: boolean,
 ): { emotion: Emotion; framing: Framing; lighting: Lighting } {
-  const lighting: Lighting =
-    s.phase === "opening" && s.shot < 3
-      ? "night"
-      : s.phase === "confrontation"
-        ? "evening"
-        : "day";
+  const lighting: Lighting = s.phase === "confrontation" ? "evening" : "day";
   if (s.phase === "interrogate") {
     const emotion: Emotion =
       s.lastTopic === "money"
