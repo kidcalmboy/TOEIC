@@ -1,6 +1,6 @@
 {
   "name": "mentalist",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:browser": "node tests/browser.mjs",
-    "format": "prettier --write src tests package.json tsconfig.json index.html"
+    "format": "prettier --write src tests package.json tsconfig.json index.html",
+    "test:performance": "node tests/performance.mjs",
+    "test:startup": "node tests/startup.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-kr": "^5.3.1",

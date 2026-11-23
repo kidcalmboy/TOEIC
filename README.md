@@ -1,6 +1,6 @@
 # THE MENTALIST · 마지막 초대
 
-사용자가 제공한 HTML 프로토타입의 사건을 Phaser 4.2.1 + TypeScript + Vite로 이식한 개인용 비상업 팬게임입니다. 현재는 **기능 중심 플레이어블 v0.3**입니다. 최종 세미 리얼리스틱 아트, 음성, 환경음, 완성된 Blender/Synfig 에셋은 포함하지 않습니다.
+사용자가 제공한 HTML 프로토타입의 사건을 Phaser 4.2.1 + TypeScript + Vite로 이식한 개인용 비상업 팬게임입니다. 현재는 **기능 중심 플레이어블 v0.4**입니다. 최종 세미 리얼리스틱 아트, 음성, 환경음, 완성된 Blender/Synfig 에셋은 포함하지 않습니다.
 
 ## 실행
 
@@ -56,6 +56,8 @@ Chrome와 Edge가 설치되어 있어야 합니다. 테스트는 별도 임시 �
 - `src/game/startup.ts`: 외부 영상 없이 실행되는 시작 로고 애니메이션.
 - `src/game/camera.ts`: 커서 중심 줌·패닝·터치 확대·경계.
 - `src/game/visuals.ts`: 교체 가능한 임시 파츠 캐릭터와 벡터 블록아웃.
+- `src/game/character.ts`: 독립적인 얼굴·몸통·손 파츠, 표정과 발화 시간 제어.
+- `src/game/direction.ts`: 화자 판별, 인물 외형, 심문 카메라와 장면 조명 지시.
 - `src/main.ts`: Phaser Scene과 하단 자막 UI 연결.
 - `source-assets/reference/`: 사용자 제공 원본 보존.
 - `tools/extract_art.py`: 원본 배경 재생성.
@@ -64,3 +66,5 @@ Chrome와 Edge가 설치되어 있어야 합니다. 테스트는 별도 임시 �
 - `docs/TEST_REPORT.md`: 실제 확인 결과.
 
 프로젝트 기준은 `docs/DEVELOPMENT_MASTER_PROMPT.md`입니다. 공개 호스팅 배포는 별도이며 현재 수행하지 않았습니다.
+
+다음 제작 순서와 단계별 완료 기준은 `docs/ROADMAP.md`에 기록합니다. 추가 연출 검증은 `npm run test:performance`, 시작 화면 검증은 `npm run test:startup`으로 실행합니다. 두 명령도 TEST_URL/BROWSER_CHANNEL을 지원합니다.

@@ -27,6 +27,12 @@ import { CinematicDirector } from "./game/cinematic";
 import { ExplorationCamera } from "./game/camera";
 import { subtitlePages } from "./game/subtitles";
 import { startup } from "./game/startup";
+import {
+  speakerKind,
+  performance,
+  type CharacterKind,
+  type Lighting,
+} from "./game/direction";
 
 const overlay = document.querySelector<HTMLDivElement>("#overlay")!;
 let state: State = fresh(),
@@ -55,6 +61,8 @@ try {
 }
 class FilmScene extends Phaser.Scene {
   cast: Character[] = [];
+  shade!: Phaser.GameObjects.Rectangle;
+  warmth!: Phaser.GameObjects.Rectangle;
   director = new CinematicDirector();
   explore!: ExplorationCamera;
   constructor() {
@@ -75,14 +83,21 @@ class FilmScene extends Phaser.Scene {
     sceneReady = true;
     if (bootFinished) menu();
   }
-  show(place: Place) {
-    if (
-      place === lastPlace &&
-      (place !== "interview" || lastPerson === state.suspect)
-    )
-      return;
+  show(place: Place, active?: CharacterKind, confront = false) {
+    const personKey =
+      place === "interview"
+        ? state.suspect
+        : confront
+          ? "confront"
+          : place === "office"
+            ? active && active !== "jane"
+              ? active
+              : "lisbon"
+            : "";
+    if (place === lastPlace && lastPerson === personKey) return;
+    const changedPlace = lastPlace !== place;
     lastPlace = place;
-    lastPerson = state.suspect;
+    lastPerson = personKey;
     this.director.stop();
     this.children.removeAll(true);
     this.cast = [];
@@ -92,7 +107,13 @@ class FilmScene extends Phaser.Scene {
     if (place === "office") {
       this.cast = [
         new Character(this, 740, 730, "jane", 1.5),
-        new Character(this, 1250, 730, "lisbon", 1.4),
+        new Character(
+          this,
+          1250,
+          730,
+          active && active !== "jane" ? active : "lisbon",
+          1.4,
+        ),
       ];
     }
     if (place === "interview") {
@@ -101,8 +122,28 @@ class FilmScene extends Phaser.Scene {
         new Character(this, 370, 1070, "jane", 2.1),
       ];
     }
+    if (confront) {
+      this.cast = [
+        new Character(this, 460, 840, "jane", 1.8),
+        new Character(this, 1310, 840, "marcus", 1.8),
+      ];
+    }
+    this.warmth = this.add
+      .rectangle(960, 540, 2300, 1400, 0xf8b35e, 0)
+      .setScrollFactor(0)
+      .setDepth(500);
+    this.shade = this.add
+      .rectangle(960, 540, 2300, 1400, 0x07101b, 0)
+      .setScrollFactor(0)
+      .setDepth(501);
     this.explore.reset();
-    this.cameras.main.fadeIn(600, 13, 20, 23);
+    this.cameras.main.fadeIn(changedPlace ? 600 : 180, 13, 20, 23);
+  }
+  lighting(mode: Lighting) {
+    this.shade.setAlpha(
+      mode === "night" ? 0.56 : mode === "evening" ? 0.13 : 0,
+    );
+    this.warmth.setAlpha(mode === "evening" ? 0.13 : 0);
   }
   update(_t: number, delta: number) {
     if (pauseOpen) return;
@@ -238,9 +279,22 @@ function render(message?: string) {
             : null;
   const shot = sequence?.[Math.min(state.shot, sequence.length - 1)] ?? null;
   const place = shot?.place ?? (phase === "observe" ? "study" : "interview");
-  scene.show(place);
+  const activeSpeaker = speakerKind(
+    shot?.speaker ?? (phase === "interrogate" ? names[state.suspect] : ""),
+  );
+  const direction = performance(state, !!message);
+  scene.show(place, activeSpeaker, phase === "confrontation");
+  scene.lighting(direction.lighting);
   scene.cast.forEach((c) => {
-    c.speaking = !!message || !!shot;
+    c.perform(
+      c.kind === activeSpeaker,
+      c.kind === "jane" && activeSpeaker === "jane"
+        ? "amused"
+        : c.kind === activeSpeaker
+          ? direction.emotion
+          : "listening",
+      (message ?? shot?.text ?? "").length,
+    );
     c.paused = false;
   });
   const top = document.createElement("header");
@@ -280,6 +334,8 @@ function render(message?: string) {
     scene.director.shot(scene.cameras.main, shot.zoom ?? 1);
     bottom.append(button("계속  →", next, "next"));
   }
+  if (phase === "interrogate")
+    scene.director.interview(scene.cameras.main, direction.framing);
   if (phase === "observe" || phase === "interrogate" || phase === "deduce") {
     if (phase === "observe") {
       const hint = document.createElement("p");
@@ -306,10 +362,12 @@ function render(message?: string) {
           ? "상대에게 질문하세요"
           : "범인, 방법, 동기를 설명하세요";
     input.onfocus = () => {
+      scene.director.pause();
       scene.cast.forEach((c) => (c.paused = true));
     };
     input.onblur = () => {
-      scene.cast.forEach((c) => (c.paused = false));
+      if (!confirming) scene.director.resume();
+      scene.cast.forEach((c) => (c.paused = confirming));
     };
     const submit = document.createElement("button");
     submit.type = "submit";
@@ -431,10 +489,20 @@ function render(message?: string) {
   let captionIndex = 0;
   displayedCaptionIndex = 0;
   text.textContent = pages[0];
+  scene.cast.forEach((c) =>
+    c.perform(c.kind === activeSpeaker, c.emotion, pages[0].length),
+  );
   const more = button("다음 자막", () => advanceCaption?.(), "caption-more");
   advanceCaption = () => {
     if (captionIndex >= pages.length - 1) return false;
     text.textContent = pages[++captionIndex];
+    scene.cast.forEach((c) =>
+      c.perform(
+        c.kind === activeSpeaker,
+        c.emotion,
+        pages[captionIndex].length,
+      ),
+    );
     displayedCaptionIndex = captionIndex;
     if (captionIndex === pages.length - 1) more.remove();
     return true;
