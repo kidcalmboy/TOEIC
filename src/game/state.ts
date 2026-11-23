@@ -1,5 +1,10 @@
 import { facts, topics, replies, type Topic, type Suspect } from "../data/case";
 import { opening, reports, additional, confrontation } from "../data/case";
+import {
+  observationTargets,
+  questionTopics,
+  assessHypothesis,
+} from "./inference";
 export type Phase =
   | "opening"
   | "observe"
@@ -23,6 +28,8 @@ export interface State {
   strategy: string;
   ending?: "solved" | "open";
   checkpoints?: Snapshot[];
+  teamFacts?: string[];
+  hypothesisFeedback?: string;
 }
 export type Snapshot = Omit<State, "checkpoints">;
 export function sceneKey(s: State): string {
@@ -102,27 +109,33 @@ export const fresh = (): State => ({
   hypothesis: "",
   strategy: "",
   checkpoints: [],
+  teamFacts: [],
 });
 export function observe(s: State, input: string) {
-  const found = facts.find((f) => f.pattern.test(input.normalize("NFKC")));
-  if (found && !s.observations.includes(found.id))
-    s.observations.push(found.id);
+  const targets = observationTargets(input);
+  const found = targets
+    .map((id) => facts.find((f) => f.id === id)!)
+    .filter(Boolean);
+  for (const f of found)
+    if (!s.observations.includes(f.id)) s.observations.push(f.id);
   return (
-    found?.text ??
+    found.map((f) => f.text).join(" ") ||
     "그 행동으로는 새로운 사실을 확인하기 어렵다. 살펴볼 대상과 행동을 조금 더 구체적으로 표현해 보자."
   );
 }
 export function interrogate(s: State, input: string) {
-  let topic = topics.find((t) => t.pattern.test(input.normalize("NFKC")));
-  if (!topic && /그것|그건|다시|그때|왜요|자세히/.test(input))
-    topic = topics.find((t) => t.id === s.lastTopic);
+  const selected = questionTopics(input, s.lastTopic);
   let answer =
     "어떤 일을 묻는 건가요? 시간이나 물건처럼 대상을 구체적으로 말해 주세요.";
-  if (topic) {
-    const n = s.memory[s.suspect][topic.id] ?? 0;
-    answer = replies[s.suspect][topic.id][n ? 1 : 0];
-    s.memory[s.suspect][topic.id] = n + 1;
-    s.lastTopic = topic.id;
+  if (selected.length) {
+    answer = selected
+      .map((id) => {
+        const n = s.memory[s.suspect][id] ?? 0;
+        s.memory[s.suspect][id] = n + 1;
+        s.lastTopic = id;
+        return replies[s.suspect][id][n ? 1 : 0];
+      })
+      .join(" ");
   }
   s.history.push({ suspect: s.suspect, question: input, answer });
   return answer;
@@ -175,16 +188,43 @@ export function decode(raw: string): State {
     typeof x.strategy !== "string"
   )
     throw Error("Invalid save");
+  if (x.lastTopic !== undefined && !topics.some((t) => t.id === x.lastTopic))
+    throw Error("Invalid last topic");
   if (x.checkpoints !== undefined) {
     if (!Array.isArray(x.checkpoints) || x.checkpoints.length > 100)
       throw Error("Invalid checkpoints");
-    for (const checkpoint of x.checkpoints) {
+    x.checkpoints = x.checkpoints.map((checkpoint: Snapshot) => {
       if (!checkpoint || "checkpoints" in checkpoint)
         throw Error("Invalid checkpoint");
-      decode(JSON.stringify(checkpoint));
-    }
+      const { checkpoints: _, ...snapshot } = decode(
+        JSON.stringify(checkpoint),
+      );
+      return snapshot;
+    });
   }
   x.checkpoints ??= [];
+  if (
+    x.teamFacts !== undefined &&
+    (!Array.isArray(x.teamFacts) ||
+      !x.teamFacts.every((id: unknown) => typeof id === "string"))
+  )
+    throw Error("Invalid team facts");
+  if (
+    x.hypothesisFeedback !== undefined &&
+    typeof x.hypothesisFeedback !== "string"
+  )
+    throw Error("Invalid hypothesis feedback");
+  if (x.teamFacts === undefined) {
+    x.teamFacts = [];
+    const count =
+      x.phase === "additional"
+        ? x.shot + 1
+        : ["deduce", "confrontation", "ending"].includes(x.phase)
+          ? additional.length
+          : 0;
+    for (const shot of additional.slice(0, count))
+      recordTeamReport(x, shot.text);
+  }
   return x;
 }
 export function load() {
@@ -193,11 +233,26 @@ export function load() {
 }
 export function judge(s: State, input: string) {
   s.hypothesis = input;
-  const named = /마커스|리드/.test(input),
-    method = /황동|장식물|둔기/.test(input),
-    motive = /횡령|감사|돈|회계|장부|비리/.test(input);
-  s.ending = named && method && motive ? "solved" : "open";
+  const result = assessHypothesis(input, s.teamFacts ?? []);
+  s.hypothesisFeedback = result.feedback;
+  if (result.status === "incomplete") {
+    delete s.ending;
+    s.phase = "deduce";
+    return "incomplete";
+  }
+  s.ending = result.status === "supported" ? "solved" : "open";
   s.phase = s.ending === "solved" ? "confrontation" : "ending";
   s.shot = 0;
   return s.ending;
+}
+export function recordTeamReport(s: State, text: string) {
+  s.teamFacts ??= [];
+  const patterns: Record<string, RegExp> = {
+    alibi: /미팅은 취소/,
+    network: /열 시 십이 분.*접속/,
+    weapon: /황동.*피해자.*일치/,
+    financial: /실제 대표.*마커스/,
+  };
+  for (const [id, re] of Object.entries(patterns))
+    if (re.test(text) && !s.teamFacts.includes(id)) s.teamFacts.push(id);
 }

@@ -20,6 +20,7 @@ import {
   rememberScene,
   previousScene,
   progress,
+  recordTeamReport,
   type State,
 } from "./game/state";
 import { environment, Character } from "./game/visuals";
@@ -278,6 +279,8 @@ function render(message?: string) {
             ? confrontation
             : null;
   const shot = sequence?.[Math.min(state.shot, sequence.length - 1)] ?? null;
+  if (shot && (phase === "reports" || phase === "additional"))
+    recordTeamReport(state, shot.text);
   const place = shot?.place ?? (phase === "observe" ? "study" : "interview");
   const activeSpeaker = speakerKind(
     shot?.speaker ?? (phase === "interrogate" ? names[state.suspect] : ""),
@@ -378,9 +381,9 @@ function render(message?: string) {
       const value = input.value.trim();
       if (!value) return;
       if (phase === "deduce") {
-        judge(state, value);
+        const result = judge(state, value);
         persist();
-        render();
+        render(result === "incomplete" ? state.hypothesisFeedback : undefined);
       } else {
         const answer =
           phase === "observe"

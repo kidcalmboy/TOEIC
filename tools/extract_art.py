@@ -4,6 +4,10 @@ root=Path(__file__).resolve().parents[1]
 html=(root/'source-assets/reference/mentalist_cinematic_episode01.html').read_text(encoding='utf-8')
 out=root/'public/assets/environments';out.mkdir(parents=True,exist_ok=True)
 for key in ['study','garden','office','interview']:
+    canonical=root/'source-assets/environments/study.svg'
+    if key=='study' and canonical.exists():
+        (out/'study.svg').write_text(canonical.read_text(encoding='utf-8'),encoding='utf-8')
+        continue
     svg=re.search(r'id="back-'+key+r'"[^>]*>\s*(<svg[\s\S]*?</svg>)',html).group(1)
     svg=svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ',1)
     if key=='interview':

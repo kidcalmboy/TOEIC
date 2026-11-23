@@ -79,6 +79,11 @@ check(
   )) === 0,
   "Future facts leaked into rewind",
 );
+await page.getByRole('textbox',{name:'관찰 행동',exact:true}).fill('자동차를 확인한다');await page.getByRole('button',{name:'말하기 ↵',exact:true}).click();
+check(await page.evaluate(()=>JSON.parse(localStorage.getItem('mentalist.save.v1')).observations.length)===0,'Car was mistaken for tea');
+await page.getByRole('textbox',{name:'관찰 행동',exact:true}).fill('시계와 창문을 살펴본다');await page.getByRole('button',{name:'말하기 ↵',exact:true}).click();
+check(await page.evaluate(()=>JSON.parse(localStorage.getItem('mentalist.save.v1')).observations.length)===2,'Compound observation failed');
+await page.screenshot({path:'../outputs/mentalist-study-v05.png'});
 const canvas = page.locator("canvas");
 const base = await canvas.screenshot();
 await page.mouse.move(650, 240);
@@ -149,6 +154,9 @@ for (const name of ["로라 웨스트", "세라 벨", "마커스 리드"]) {
     .click();
 }
 await continueUntil("추리와 가설");
+for(const unsupported of ['마커스 황동 회계','마커스는 회계 비리 때문에 황동으로 죽이지 않았다']){
+  await page.getByRole('textbox',{name:'추리와 가설',exact:true}).fill(unsupported);await page.getByRole('button',{name:'가설 제시',exact:true}).click();check(await page.getByRole('textbox',{name:'추리와 가설',exact:true}).isVisible(),'Unclear input triggered ending');
+}
 await page
   .getByRole("textbox", { name: "추리와 가설", exact: true })
   .fill("마커스가 회계 비리를 숨기려고 황동 장식물로 에런을 죽였다");

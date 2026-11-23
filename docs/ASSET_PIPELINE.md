@@ -4,6 +4,8 @@
 
 `python tools/extract_art.py`로 사용자 제공 HTML의 SVG 배경을 재생성한다. 출력은 `public/assets/environments/{study,office,exterior,interview}.svg`. Phaser가 서재만 5760×3240, 일반 장면은 1920×1080으로 읽는다. 카메라 확대의 최대는 3.5배다.
 
+v0.5 서재는 `python tools/build_study.py`로 재생성한다. `source-assets/environments/study.svg`와 런타임 서재 파일을 함께 출력한다. 이후 extract_art.py를 실행해도 이 새 원본을 보존한다. 외부 그림·사진·API 없이 프로젝트에서 제작한 벡터이며, 원근/책/시계/창문/가구의 생성 규칙을 소스로 수정할 수 있다.
+
 캐릭터 원본은 `src/game/character.ts`의 Character 클래스다. 몸통·머리·눈·입·팔을 독립 컨테이너와 그래픽으로 구성한다. 입력 중에는 리그와 카메라를 멈춘다. 인물 프로필과 표정/조명/구도 지시는 direction.ts, 대사 데이터와 렌더링의 연결은 main.ts에서 관리한다.
 
 ## Blender 교체 규격
