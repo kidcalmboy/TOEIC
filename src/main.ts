@@ -26,6 +26,7 @@ import { environment, Character } from "./game/visuals";
 import { CinematicDirector } from "./game/cinematic";
 import { ExplorationCamera } from "./game/camera";
 import { subtitlePages } from "./game/subtitles";
+import { startup } from "./game/startup";
 
 const overlay = document.querySelector<HTMLDivElement>("#overlay")!;
 let state: State = fresh(),
@@ -41,6 +42,12 @@ let pauseOpen = false,
 let advanceCaption: (() => boolean) | undefined;
 let displayedCaptionIndex = 0;
 let available: State | null = null;
+let bootFinished = false,
+  sceneReady = false;
+startup(overlay, () => {
+  bootFinished = true;
+  if (sceneReady) menu();
+});
 try {
   available = load();
 } catch {
@@ -65,7 +72,8 @@ class FilmScene extends Phaser.Scene {
     this.input.addPointer(2);
     this.explore = new ExplorationCamera(this);
     this.show("exterior");
-    menu();
+    sceneReady = true;
+    if (bootFinished) menu();
   }
   show(place: Place) {
     if (
@@ -135,7 +143,7 @@ function menu() {
   const wrap = document.createElement("div");
   wrap.className = "title-card";
   wrap.innerHTML =
-    '<div class="eyebrow">A CINEMATIC INVESTIGATION</div><h1>THE<br><strong>MENTALIST</strong></h1><div class="rule"></div><p class="episode">EPISODE 01 <span>마지막 초대</span></p><p class="intro">사람은 거짓말을 한다.<br>그들이 남긴 풍경은, 그렇지 않다.</p>';
+    '<div class="eyebrow">AN INTERACTIVE CRIME DRAMA</div><h1><span>THE</span><strong>MENTALIST</strong></h1><div class="rule"></div><p class="episode">EPISODE 01 <span>마지막 초대</span></p><p class="intro">사람은 거짓말을 한다.<br>그들이 남긴 풍경은, 그렇지 않다.</p>';
   wrap.append(
     button(
       "사건 시작하기",

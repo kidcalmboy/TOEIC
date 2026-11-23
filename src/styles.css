@@ -729,3 +729,231 @@ progress::-moz-progress-bar {
     animation: none !important;
   }
 }
+
+.startup {
+  background: #030303;
+  pointer-events: auto !important;
+  z-index: 50;
+}
+.startup-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  background: #030303;
+}
+.startup-emblem {
+  width: clamp(95px, 12vw, 180px);
+  aspect-ratio: 4/5;
+  position: absolute;
+  opacity: 0;
+  filter: drop-shadow(0 0 20px #ca00192e);
+  will-change: transform, opacity;
+}
+.startup-emblem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.startup-glow {
+  position: absolute;
+  inset: 10%;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, #c5071f22, transparent 60%);
+}
+.startup-rays {
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2%;
+  will-change: transform, opacity;
+}
+.startup-rays i {
+  display: block;
+  flex: 1;
+  height: 100%;
+  opacity: 0;
+  background: linear-gradient(
+    transparent 2%,
+    hsl(var(--hue) 95% 37% / 0.1) 13%,
+    hsl(var(--hue) 100% 57% / 0.9) 46%,
+    hsl(var(--hue) 95% 34% / 0.6) 65%,
+    transparent 96%
+  );
+  filter: blur(0.6px);
+  transform-origin: center;
+}
+.startup-rays i:nth-child(3n) {
+  height: 85%;
+  flex: 0.3;
+  filter: blur(1px);
+}
+.startup-rays i:nth-child(4n) {
+  height: 120%;
+  flex: 1.4;
+}
+.startup-wordmark {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  color: #f9f9f9;
+  text-align: center;
+}
+.startup-wordmark span {
+  font-size: clamp(12px, 1.5vw, 20px);
+  letter-spacing: 0.65em;
+  margin-left: 0.65em;
+  margin-bottom: 6px;
+}
+.startup-wordmark strong {
+  font-size: clamp(30px, 6.2vw, 95px);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+}
+.startup-skip {
+  position: absolute;
+  right: 4%;
+  bottom: 5%;
+  background: #111a;
+  color: #aaa;
+  font-size: 11px;
+  font-weight: 400;
+  border: 1px solid #ffffff28;
+  padding: 10px 14px;
+  z-index: 1;
+}
+.startup-skip:hover,
+.startup-skip:focus-visible {
+  color: #fff;
+  background: #222;
+}
+.startup-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: #888;
+  letter-spacing: 0.15em;
+}
+.menu {
+  background:
+    radial-gradient(ellipse at 78% 45%, #41081048, transparent 48%),
+    linear-gradient(110deg, #080808, #111 65%, #080808);
+}
+.menu:before {
+  content: "M";
+  position: absolute;
+  right: 7%;
+  top: 50%;
+  transform: translateY(-55%);
+  font-family: Arial, sans-serif;
+  font-size: min(80vh, 54vw);
+  font-weight: 900;
+  line-height: 1;
+  color: #e5091408;
+  pointer-events: none;
+}
+.title-card {
+  top: 50%;
+  transform: translateY(-50%);
+  left: 9%;
+  width: 82%;
+}
+.title-card h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1;
+}
+.title-card h1 > span {
+  font-size: clamp(13px, 1.5vw, 21px);
+  letter-spacing: 0.5em;
+  font-weight: 400;
+  margin-left: 3px;
+}
+.title-card h1 strong {
+  font-size: clamp(40px, 7vw, 110px);
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+.title-card .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.23em;
+  margin-bottom: 28px;
+  color: #888;
+}
+.title-card .rule {
+  margin: 28px 0 22px;
+}
+.title-card .intro {
+  color: #b5b5b5;
+  font-size: 14px;
+  margin: 24px 0 30px;
+}
+.title-card .foot {
+  font-size: 10px;
+  color: #666;
+  margin-top: 30px;
+}
+@media (max-width: 700px) {
+  .startup-rays {
+    left: 15%;
+    right: 15%;
+  }
+  .title-card {
+    left: 7%;
+    width: 86%;
+  }
+  .title-card h1 strong {
+    font-size: 10.5vw;
+  }
+  .title-card .eyebrow {
+    font-size: 8px;
+    letter-spacing: 0.13em;
+  }
+  .title-card .intro {
+    font-size: 13px;
+  }
+  .title-card .rule {
+    margin: 24px 0 18px;
+  }
+  .startup-skip {
+    font-size: 10px;
+    bottom: 4%;
+  }
+}
+@media (max-height: 540px) {
+  .title-card .eyebrow {
+    margin-bottom: 12px;
+  }
+  .title-card h1 strong {
+    font-size: clamp(38px, 8vh, 64px);
+  }
+  .title-card .rule {
+    margin: 15px 0;
+  }
+  .title-card .intro {
+    font-size: 11px;
+    margin: 12px 0;
+  }
+  .title-card .foot {
+    margin-top: 14px;
+  }
+  .title-card button {
+    padding: 9px 20px;
+  }
+  .startup-wordmark strong {
+    font-size: 13vh;
+  }
+}
