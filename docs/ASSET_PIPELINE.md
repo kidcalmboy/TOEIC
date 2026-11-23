@@ -1,0 +1,17 @@
+# 무료 에셋 파이프라인
+
+현재 필수 빌드는 Node.js와 npm만 사용한다. 외부 유료 서비스와 API는 없다.
+
+`python tools/extract_art.py`로 사용자 제공 HTML의 SVG 배경을 재생성한다. 출력은 `public/assets/environments/{study,office,exterior,interview}.svg`. Phaser가 서재만 5760×3240, 일반 장면은 1920×1080으로 읽는다. 카메라 확대의 최대는 3.5배다.
+
+캐릭터 원본은 `src/game/visuals.ts`의 Character 클래스다. 몸통·머리·눈·입·팔을 독립 컨테이너와 그래픽으로 구성한다. 입력 중에는 리그를 멈춘다. 대사 데이터와 캐릭터 렌더링의 결합은 main.ts에서 관리한다.
+
+## Blender 교체 규격
+
+Blender에서 16:9 카메라와 투명 필름으로 배경/중경/전경/그림자/조명 패스를 각각 PNG로 출력한다. 일반 장면 1920×1080, 조사 장면 6720×3780 이상을 권장한다. 피벗은 좌상단 (0,0), 캐릭터 기준 바닥은 화면 y=850. 레이어는 동일한 카메라와 해상도를 사용한다. `tools/blender/room.py`는 무료 Blender Python 입력 예제이며 현 환경에서는 실행 검증하지 못했다.
+
+## Synfig 교체 규격
+
+Krita에서 머리/몸통/눈/입/왼팔/오른팔/손 PNG를 투명 배경으로 분리하고 Synfig에 동일한 캔버스 위치로 가져온다. idle, blink, talk, think, smile, surprise, angry, look-left, look-right, gesture를 각각 24fps PNG 시퀀스로 출력한다. 캐릭터 캔버스 1024×1536, 발 피벗 (512,1450), 파일명 `character/state/0001.png`. PNG 시퀀스를 Phaser atlas로 교체할 때 이 피벗을 유지한다. Synfig CLI는 현재 설치되지 않았으므로 미검증 명령을 빌드에 넣지 않았다.
+
+에셋 출처: 사용자 제공 원본의 SVG와 대사. 새 파츠 리그/보완 도형은 이 프로젝트에서 제작. 방송 캡처·배우 사진·외부 음원은 사용하지 않았다. 원본 제3자 저작권과 공개 허가는 별도로 확인해야 하며 자동 공개 배포는 하지 않는다.
