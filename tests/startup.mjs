@@ -13,8 +13,8 @@ const assert = (ok, message) => {
 };
 mkdirSync("../outputs", { recursive: true });
 await page.goto(url);
-await page.locator(".startup-emblem").waitFor();
-await page.waitForTimeout(1000);
+await page.locator(".ident-composition").waitFor();
+await page.waitForTimeout(2200);
 await page.screenshot({ path: "../outputs/mentalist-startup.png" });
 await page
   .getByRole("button", { name: "사건 시작하기", exact: true })

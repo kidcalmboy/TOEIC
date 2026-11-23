@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import "./fonts.css";
 import "./styles.css";
+import "./title.css";
 import {
   opening,
   reports,
@@ -28,6 +29,7 @@ import { CinematicDirector } from "./game/cinematic";
 import { ExplorationCamera } from "./game/camera";
 import { subtitlePages } from "./game/subtitles";
 import { startup } from "./game/startup";
+import { brandMarkup } from "./game/brand";
 import {
   speakerKind,
   performance,
@@ -184,8 +186,7 @@ function menu() {
   overlay.className = "menu";
   const wrap = document.createElement("div");
   wrap.className = "title-card";
-  wrap.innerHTML =
-    '<div class="eyebrow">AN INTERACTIVE CRIME DRAMA</div><h1><span>THE</span><strong>MENTALIST</strong></h1><div class="rule"></div><p class="episode">EPISODE 01 <span>마지막 초대</span></p><p class="intro">사람은 거짓말을 한다.<br>그들이 남긴 풍경은, 그렇지 않다.</p>';
+  wrap.innerHTML = `<div class="menu-edition">THE MENTALIST <span>AN UNOFFICIAL INTERACTIVE STORY</span></div><div class="eyebrow">관찰은, 모든 것의 시작이다.</div><h1 aria-label="THE MENTALIST">${brandMarkup()}</h1><p class="title-definition"><strong>men·tal·ist</strong> /ˈmen.təl.ɪst/ <span>관찰로 마음의 빈틈을 읽는 사람.</span></p><div class="episode"><span class="episode-number">01</span><div><small>첫 번째 사건</small><strong>마지막 초대</strong></div></div><p class="intro">사람은 거짓말을 한다.<br>그들이 남긴 풍경은, 그렇지 않다.</p><div class="observation-plate" aria-hidden="true"><svg viewBox="0 0 400 500"><g fill="none" stroke="currentColor"><ellipse cx="215" cy="225" rx="121" ry="161"/><ellipse cx="215" cy="225" rx="102" ry="144"/><path d="M214 64v322M95 225h240M134 105l165 240M309 117L125 333" stroke-dasharray="2 8"/><path d="M238 103q52 25 42 78l22 42-28 12-1 55q-22 34-65 29l-8 72m-40-190q30-22 59-6m-13 2 6 2m35 62-32 1m15 27-31 3" stroke-width="2"/><circle cx="212" cy="199" r="36"/><circle cx="212" cy="199" r="5" fill="#a82a22" stroke="none"/><path d="M67 418h265m-265 7h105"/></g><text x="67" y="450" font-family="monospace" font-size="9" letter-spacing="3" fill="currentColor">LOOK CLOSER. THINK AGAIN.</text></svg></div>`;
   wrap.append(
     button(
       "사건 시작하기",
