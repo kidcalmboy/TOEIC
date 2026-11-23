@@ -30,6 +30,7 @@ import { ExplorationCamera } from "./game/camera";
 import { subtitlePages } from "./game/subtitles";
 import { startup } from "./game/startup";
 import { brandMarkup } from "./game/brand";
+import { AudioDirector } from "./game/audio";
 import {
   speakerKind,
   performance,
@@ -38,6 +39,7 @@ import {
 } from "./game/direction";
 
 const overlay = document.querySelector<HTMLDivElement>("#overlay")!;
+export const audio = new AudioDirector();
 let state: State = fresh(),
   scene: FilmScene,
   started = false,
@@ -164,8 +166,16 @@ export const game = new Phaser.Game({
   input: { activePointers: 3 },
   render: { antialias: true },
 });
-if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV)
-  (window as Window & { mentalistDebug?: Phaser.Game }).mentalistDebug = game;
+if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) {
+  (
+    window as Window & {
+      mentalistDebug?: Phaser.Game;
+      mentalistAudio?: AudioDirector;
+    }
+  ).mentalistDebug = game;
+  (window as Window & { mentalistAudio?: AudioDirector }).mentalistAudio =
+    audio;
+}
 function persist() {
   try {
     save(state);
@@ -178,10 +188,15 @@ function button(text: string, action: () => void, cls = "") {
   const b = document.createElement("button");
   b.textContent = text;
   b.className = cls;
-  b.onclick = action;
+  b.onclick = () => {
+    audio.cue("ui");
+    action();
+  };
   return b;
 }
 function menu() {
+  audio.setPaused(true);
+  audio.setTyping(false);
   overlay.replaceChildren();
   overlay.className = "menu";
   const wrap = document.createElement("div");
@@ -213,6 +228,7 @@ function menu() {
   if (notice) toast();
 }
 function begin(s: State) {
+  void audio.unlock();
   state = s;
   started = true;
   confirming = false;
@@ -259,6 +275,8 @@ function showConfirm(text: string, yes: () => void, no: () => void) {
   box.querySelector("button")?.focus();
 }
 function render(message?: string) {
+  audio.setPaused(false);
+  audio.setTyping(false);
   currentMessage = message;
   pauseOpen = false;
   confirming = false;
@@ -283,6 +301,7 @@ function render(message?: string) {
   if (shot && (phase === "reports" || phase === "additional"))
     recordTeamReport(state, shot.text);
   const place = shot?.place ?? (phase === "observe" ? "study" : "interview");
+  audio.setPlace(place);
   const activeSpeaker = speakerKind(
     shot?.speaker ?? (phase === "interrogate" ? names[state.suspect] : ""),
   );
@@ -366,10 +385,12 @@ function render(message?: string) {
           ? "상대에게 질문하세요"
           : "범인, 방법, 동기를 설명하세요";
     input.onfocus = () => {
+      audio.setTyping(true);
       scene.director.pause();
       scene.cast.forEach((c) => (c.paused = true));
     };
     input.onblur = () => {
+      audio.setTyping(false);
       if (!confirming) scene.director.resume();
       scene.cast.forEach((c) => (c.paused = confirming));
     };
@@ -547,6 +568,7 @@ function next() {
 function pause() {
   if (pauseOpen) return;
   pauseOpen = true;
+  audio.setPaused(true);
   confirming = true;
   const draft = overlay.querySelector("input")?.value ?? "";
   const savedCaption = displayedCaptionIndex;
@@ -633,6 +655,53 @@ function pause() {
     }),
   );
   content.append(actions);
+  const sound = document.createElement("div");
+  sound.className = "sound-settings";
+  const toggle = button("소리 켜짐", () => {
+    audio.setSettings({ ...audio.settings, enabled: !audio.settings.enabled });
+    if (audio.settings.enabled) void audio.unlock().then(updateSound);
+    updateSound();
+  });
+  toggle.role = "switch";
+  toggle.setAttribute("aria-label", "게임 소리");
+  const volumeLabel = document.createElement("label");
+  volumeLabel.htmlFor = "sound-volume";
+  volumeLabel.textContent = "음량";
+  const volume = document.createElement("input");
+  volume.id = "sound-volume";
+  volume.type = "range";
+  volume.min = "0";
+  volume.max = "100";
+  volume.step = "1";
+  volume.value = String(Math.round(audio.settings.volume * 100));
+  volume.setAttribute("aria-label", "게임 음량");
+  const amount = document.createElement("output");
+  amount.setAttribute("for", volume.id);
+  const status = document.createElement("p");
+  status.className = "sound-status";
+  status.role = "status";
+  function updateSound() {
+    toggle.textContent = audio.settings.enabled ? "소리 켜짐" : "소리 꺼짐";
+    toggle.setAttribute("aria-checked", String(audio.settings.enabled));
+    amount.value = `${Math.round(audio.settings.volume * 100)}%`;
+    status.textContent = audio.persistenceError
+      ? "소리 설정을 저장할 수 없습니다."
+      : audio.status === "unavailable"
+        ? "이 브라우저에서는 소리를 재생할 수 없습니다."
+        : audio.status === "blocked"
+          ? "소리 켜기를 눌러 재생을 다시 시도해 주세요."
+          : "환경음과 효과음 · 메뉴에서는 소리가 일시정지됩니다.";
+  }
+  volume.oninput = () => {
+    audio.setSettings({
+      ...audio.settings,
+      volume: Number(volume.value) / 100,
+    });
+    updateSound();
+  };
+  sound.append(toggle, volumeLabel, volume, amount, status);
+  updateSound();
+  content.append(sound);
   const help = document.createElement("p");
   help.className = "pause-help";
   help.textContent = "ESC  계속 보기 · 진행 상황 자동 저장";
@@ -654,8 +723,9 @@ document.addEventListener("keydown", (e) => {
       overlay.querySelector(".modal:last-child") ??
       overlay.querySelector(".pause-screen");
     const buttons = Array.from(
-      dialog?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ??
-        [],
+      dialog?.querySelectorAll<HTMLElement>(
+        "button:not(:disabled),input:not(:disabled)",
+      ) ?? [],
     );
     if (buttons.length) {
       const index = buttons.indexOf(
@@ -680,4 +750,7 @@ document.addEventListener("keydown", (e) => {
     next();
   }
   if (e.code === "Escape") pause();
+});
+document.addEventListener("visibilitychange", () => {
+  void audio.setHidden(document.hidden);
 });
