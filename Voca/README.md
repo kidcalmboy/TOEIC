@@ -60,3 +60,54 @@
 ## 추가 연어
 highly qualified, readily available, technically possible, mutually beneficial, environmentally friendly, fully responsible.
 
+## 동사·명사 연어 및 파생 어휘
+
+| 단어/표현 | 품사 | 뜻 | 자체 예문·연어 |
+|---|---|---|---|
+| board of directors | 명사구 | 이사회 | The board of directors approved the plan. |
+| vote | 동사/명사 | 투표하다, 의결하다 | vote for a proposal |
+| award | 동사/명사 | 수여하다, 상 | award an employee a bonus |
+| bonus | 명사 | 상여금 | receive a bonus |
+| obtain | 동사 | 획득하다 | obtain a contract |
+| contract | 명사/동사 | 계약 | sign a contract |
+| role in | 명사+전치사 | ~에서의 역할 | play a key role in maintaining security |
+| compensate | 동사 | 보상하다, 보완하다 | compensate for a lack of experience |
+| capture | 동사 | 포착하다, 사로잡다 | capture attention |
+| reply | 동사/명사 | 응답하다 | reply to an email |
+| accumulate | 동사 | 축적하다 | accumulate experience |
+| lack of | 명사구 | ~의 부족 | a lack of experience |
+| job seeker | 명사 | 구직자 | assist job seekers |
+| workplace | 명사 | 직장 | workplace safety |
+| newspaper article | 명사구 | 신문 기사 | read a newspaper article |
+| describe | 동사 | 설명하다, 묘사하다 | describe a procedure |
+| despite | 전치사 | ~에도 불구하고 | despite the high cost |
+| in spite of | 전치사구 | ~에도 불구하고 | in spite of the delay |
+| purchase | 동사/명사 | 구매하다 | purchase equipment |
+| photography | 명사 | 사진 촬영 | photography equipment |
+| lighting equipment | 명사구 | 조명 장비 | install lighting equipment |
+| equipment | 불가산명사 | 장비 | a piece of equipment |
+| cost | 명사/동사 | 비용 | reduce costs |
+| fixed price | 명사구 | 고정 가격 | a fixed-price contract |
+| assurance | 명사 | 보장, 확신 | quality assurance |
+| assure | 동사 | 확신시키다 | assure customers of safety |
+| ensure | 동사 | 확실하게 하다 | ensure data integrity |
+| insure | 동사 | 보험에 가입시키다 | insure a vehicle |
+| insurance | 명사 | 보험 | health insurance |
+| guarantee | 동사/명사 | 보장하다, 보증 | guarantee quality |
+| cellular | 형용사 | 이동통신의 | cellular network |
+| phone bill | 명사구 | 전화 요금 | pay a phone bill |
+| increase | 동사/명사 | 증가, 인상 | increase in price |
+| diagnose | 동사 | 진단하다 | diagnose a fault |
+| diagnosis | 명사 | 진단 | make a diagnosis |
+| diagnostic | 형용사/명사 | 진단용의 | diagnostic fee / tool |
+| diagnosable | 형용사 | 진단 가능한 | diagnosable condition |
+| determine | 동사 | 판단하다, 결정하다 | determine the cause |
+| mechanic | 명사 | 정비사 | consult a mechanic |
+| repair | 동사/명사 | 수리하다, 수리 | carry out repairs |
+| fee | 명사 | 서비스 비용, 수수료 | pay a fee |
+| as though / as if | 접속사 | 마치 ~인 것처럼 | He acts as though he knows. |
+| as soon as | 접속사 | ~하자마자 | as soon as it ends |
+| as long as | 접속사 | ~하는 한 | as long as it works |
+| as well as | 연결 표현 | ~뿐 아니라 | hardware as well as software |
+| as for | 전치사 표현 | ~에 관해서는 | as for the cost |
+| as of | 전치사 표현 | ~부로, ~기준으로 | as of Monday |
