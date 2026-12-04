@@ -36,3 +36,29 @@
 
 
 [관련 개념](../Part5/README.md)
+
+## 2026-12-04 — ETS 2026 TEST 1 (대화 기준)
+
+116~130번: 15문항 중 10개 정답, 5개 오답 (66.7%). 앞서 101~115번까지 같은 TEST를 풀었다는 전제에서는 누적 19/30 (63.3%). 교재 원문 및 공식 정답표는 미대조.
+
+| 번호 | 분석상 정답 | 핵심 구문 | 정답 근거 및 재발 방지 |
+|---|---|---|---|
+| 117 | A in | role in obtaining | role in + 활동/동명사. at은 의미상 결합 부적절, except는 제외, apart는 떨어져. 명사와 전치사를 묶어 암기. |
+| 119 | C compensate | compensate for | 부족한 경험 보완. capture는 대상을 포착하는 타동사로 이 문맥에 부적합. reply to, accumulate experience와 비교. |
+| 121 | D despite | despite the high cost | 명사구 뒤 양보 의미. even though는 절, however는 접속부사, until은 시간 종료. |
+| 126 | A assurance | with its fixed price assurance | with의 목적어인 명사구에 핵심 명사 필요. assures는 정동사, assuredly는 부사, assuring은 문맥상 부적절. |
+| 130 | B diagnostic | for a $95 diagnostic fee | fee 수식. diagnose는 동사, diagnosed는 진단된, diagnosable은 진단 가능한. 진단 서비스 비용이라는 뜻의 diagnostic이 적절. |
+
+### 실제 질문에서 확인된 혼동
+- 119: capture도 의미상 가능하다고 생각함. 동사 뜻뿐 아니라 목적어 구조와 전치사 결합 확인.
+- 126: with 뒤에 절이 온다고 생각해 동사를 선택했다고 설명함. 정확한 선택지는 미확인. 전치사구와 with 부대상황 구조 구분.
+- 130: for 전치사구 해석 순서 질문. 핵심 명사 fee를 먼저 확인하고 전치사 의미를 문맥에서 선택.
+- as though: 접속사 의미 및 일반 시제/가정법 구분 질문.
+- 나머지 실제 선택 답안 및 오답 원인은 미확인.
+
+### 복습 상태
+- [x] 오답 5문항 해설 및 추가 개념 설명
+- [ ] 전치사구·부사절 구별 및 핵심 명사 찾기 독립 평가
+- [ ] 연어·복합명사 재시험
+
+자체 제작 평가의 실제 제출 답안은 확인되지 않았으므로 점수 및 통과 여부를 기록하지 않는다. 관련 개념: [Part 5](../Part5/README.md).
