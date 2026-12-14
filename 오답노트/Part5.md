@@ -62,3 +62,36 @@
 - [ ] 연어·복합명사 재시험
 
 자체 제작 평가의 실제 제출 답안은 확인되지 않았으므로 점수 및 통과 여부를 기록하지 않는다. 관련 개념: [Part 5](../Part5/README.md).
+
+## 2026-12-07 — ETS 2026 TEST 2 (대화 기준)
+
+101~115번: 13/15 (86.7%).
+
+| 번호 | 분석상 정답 | 핵심 구문 | 판단 근거 |
+|---|---|---|---|
+| 103 | D promptly | promptly at 2 p.m. | 정시성을 나타내는 부사. barely는 간신히, closely는 면밀히, evenly는 균등하게. |
+| 108 | C manufacturing | manufacturing plant | 제조 시설이라는 관용적 결합. manufacture도 명사이지만 이 연어에서는 manufacturing이 자연스럽다. manufactured는 제조된이라는 수동 의미. |
+
+108번에서 manufacture도 명사 수식어가 될 수 있지 않느냐고 질문함. 실제 선택 답안은 미확인. 문법적으로 가능한 후보와 자연스러운 연어를 구분한다.
+
+## 2026-12-14 — ETS 2026 TEST 2 (대화 기준)
+
+116~130번: 14/15 (93.3%).
+
+| 번호 | 분석상 정답 | 핵심 구문 | 판단 근거 |
+|---|---|---|---|
+| 121 | A unforeseen | unforeseen circumstances may arise | 예약 불이행에 대한 양해를 설명하는 문맥에서 예상치 못한 상황이 적절하다. excessive(과도한), approximate(대략적인), acclaimed(호평받는)은 문맥에 맞지 않는다. |
+
+실제 선택 답안은 미확인. while의 양보 용법, that 목적어절, arise의 동사원형 및 불규칙 변화도 복습한다.
+
+### TEST 2 누적 결과
+- 27/30 (90%); TEST 1의 19/30 (63.3%)보다 8문항 증가.
+- 115번과 128번은 맞힌 문제의 추가 질문이므로 오답 집계에서 제외하고 개념·어휘장에 반영.
+- 850점 목표의 내부 Part 5 학습 기준 26/30 달성. 실제 TOEIC 환산 점수는 아님.
+- 기출 원문·공식 정답표 대조 및 독립 복습 시험 결과는 미확인.
+
+### 복습 체크
+- [ ] promptly / abruptly / formerly 구분
+- [ ] manufacturing plant 및 명사 수식어 설명
+- [ ] unforeseen circumstances / arise 연어 복습
+- [ ] while 양보와 with + 남은 시간 + to부정사 구조 설명
