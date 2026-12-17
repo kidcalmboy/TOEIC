@@ -19,6 +19,7 @@
 | adhere to | — | ~에 부착되다, ~을 준수하다 | — |
 | against | 전치사 | ~에 반대하여, 맞서 | vote against a proposal |
 | along with | — | ~와 함께 | — |
+| alternatively | 연결부사 | 다른 방법으로는, 또는 | Alternatively, use the online form. |
 | approximate | 형용사/동사 | 대략적인, 근사하다 | approximate cost |
 | approximately | 부사 | 대략 | approximately 100 people |
 | arise | 자동사 | 발생하다 | arise – arose – arisen; problems may arise |
@@ -89,6 +90,7 @@
 
 | 단어·표현 | 품사 | 뜻 | 예문·연어 |
 | --- | --- | --- | --- |
+| eatery | 가산명사 | 식당, 음식점 | a small local eatery |
 | else | 부사 | 그 밖에, 다른 | what else |
 | encounter difficulties | 동사구 | 어려움에 직면하다 | encounter technical difficulties |
 | enhance | — | 향상시키다 | — |
@@ -153,6 +155,7 @@
 | 단어·표현 | 품사 | 뜻 | 예문·연어 |
 | --- | --- | --- | --- |
 | lack of | 명사구 | ~의 부족 | a lack of experience |
+| likewise | 연결부사 | 마찬가지로 | Likewise, the branch closes early. |
 | lighting equipment | 명사구 | 조명 장비 | install lighting equipment |
 | lightly | — | 가볍게 | lightly touch |
 | locate | — | 위치를 파악하다 | locate a fault |
@@ -187,6 +190,7 @@
 | --- | --- | --- | --- |
 | obtain | 동사 | 획득하다 | obtain a contract |
 | occasionally | 부사 | 가끔 | occasionally visit |
+| operate a business | 동사구 | 사업체를 운영하다 | operate a small business |
 | operating system | 명사구 | 운영체제 | install an operating system |
 | outage | — | 서비스 중단, 장애 | — |
 | over-the-counter | — | 처방전 없이 구입 가능한 | over-the-counter medications |
@@ -197,6 +201,7 @@
 | --- | --- | --- | --- |
 | parking lot | 명사구 | 주차장 | public parking lot |
 | phone bill | 명사구 | 전화 요금 | pay a phone bill |
+| patented | 과거분사/형용사 | 특허를 받은 | a patented process |
 | photography | 명사 | 사진 촬영 | photography equipment |
 | precisely | — | 정확하게, 정밀하게 | precisely measure / locate |
 | previously | 부사 | 이전에 | previously reported |
@@ -213,6 +218,7 @@
 | rarely | 부사 | 드물게 | rarely occur |
 | recently | 부사 | 최근에 | recently updated |
 | recognize | — | 인정하다, 알아보다 | — |
+| regardless | 부사 | 그와 상관없이 | We proceeded regardless. |
 | regularity | — | 규칙성 | — |
 | regularly | — | 정기적으로 | — |
 | regulate | — | 조절하다, 규제하다 | — |
@@ -236,6 +242,7 @@
 
 | 단어·표현 | 품사 | 뜻 | 예문·연어 |
 | --- | --- | --- | --- |
+| therefore | 연결부사 | 따라서, 그러므로 | It was raining. Therefore, we stayed inside. |
 | take place | — | 개최되다 | The meeting takes place tomorrow. |
 | thickly | 부사 | 두껍게, 빽빽하게 | thickly coated |
 | training program | 명사구 | 교육 프로그램 | complete a training program |
